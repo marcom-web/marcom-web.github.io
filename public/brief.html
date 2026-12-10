@@ -69,6 +69,13 @@ footer a{text-decoration:none;display:inline-flex;align-items:center;min-height:
 footer a:hover{color:#fff}
 @media (max-width:560px){main{padding-top:40px}.q{font-size:20px}.chip span{height:44px;padding:0 16px;font-size:15px}.btn{width:100%}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+/* branded scrollbar: red-orange gradient thumb on a black track */
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#0b0b0b}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ED1C24,#F25A22 45%,#F47B20 75%,#FFB547);border-radius:999px;border:2px solid #0b0b0b}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ff2b33,#ff7a2e 60%,#FFB547)}
+::-webkit-scrollbar-corner{background:#0b0b0b}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:#F25A22 #0b0b0b;scrollbar-width:thin}}
 </style>
 </head>
 <body>
