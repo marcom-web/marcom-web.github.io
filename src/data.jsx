@@ -24,6 +24,34 @@ export const CATS = {
   stores: { label: 'Online stores', h: '#ED1C24' },
 };
 
+// What each client does and what their site is for, shown in the portfolio popup.
+// kind: the type of website. Written from each business's own site.
+const ABOUT = {
+  clearo: { kind: 'Business website', desc: 'House cleaning company serving Powell, Dublin and Worthington, Ohio. The site presents their vetted, insured cleaners and 100% guarantee, and lets visitors get a cleaning price online in minutes.' },
+  pauls: { kind: 'Business website', desc: 'Cleaning company in Pompano Beach, Florida. The site showcases their carpet cleaning, deep cleaning and pressure washing services and makes it easy to get in touch for a quote.' },
+  hdhomecare: { kind: 'Business website', desc: 'Home care and cleaning business in Bucksport, Maine. The site explains their house cleaning, deep cleaning and residential services for local homeowners.' },
+  yourhomesoclean: { kind: 'Business website', desc: 'House and office cleaning company around Lawrence Township, New Jersey. The site covers regular house cleaning and move-in / move-out cleans, and is available in English and Lithuanian.' },
+  handy: { kind: 'Business website', desc: 'Handyman service across Perth covering repairs, painting, doors, walls, bathrooms and decking. Visitors send their whole job list and get one written quote, backed by a 5.0 rating from 168 reviews.' },
+  meraki: { kind: 'Business website', desc: 'Flooring and remodeling company in Sykesville, Maryland. The site presents hardwood, vinyl, carpet and tile installation alongside bathroom remodeling.' },
+  scotty: { kind: 'Business website', desc: 'House painting business serving North and East Brisbane. The site introduces their painting services and shows off recently completed projects.' },
+  elcandado: { kind: 'Business website', desc: '24/7 locksmith in El Paso, Texas. The site covers residential, commercial and automotive locksmith services so customers can find help fast.' },
+  mcneese: { kind: 'Business website', desc: 'Property inspection specialists in Huntsville, Alabama. The site explains their home inspection services and helps buyers book an inspection.' },
+  beyond: { kind: 'Business website', desc: 'Sydney building designers creating new homes, duplexes, granny flats, NDIS housing and commercial spaces. The site walks clients from concept through to council approval.' },
+  perthproperty: { kind: 'Business website', desc: "Buyer's agent and property adviser in Perth, Western Australia. The site presents their expert help for people buying property in Perth." },
+  smarter: { kind: 'Business website', desc: 'Subscription legal service for Australian builders, covering contracts, disputes and compliance for a fixed monthly fee. The site explains the plans and how builders can sign up.' },
+  nycbus: { kind: 'Business website', desc: 'Party bus and limo company in New York. The site promotes luxury party buses, limos and group shuttles for corporate events, conferences and celebrations.' },
+  festive: { kind: 'Business website', desc: 'Event decor business in Morristown, New Jersey. The site shows off balloon garlands, balloon backdrops and custom event installations.' },
+  luxuryballoon: { kind: 'Business website', desc: 'Balloon decor studio in Vancouver, BC. The site features organic garlands, balloon backdrops and corporate event installations.' },
+  hallow: { kind: 'Business website', desc: 'Mental health and psychiatry practice in New Lenox, Illinois. The site introduces their compassionate, affordable care for anxiety and depression and helps patients schedule an appointment.' },
+  madmax: { kind: 'Business website', desc: 'MMA gym in Columbus, Ohio led by undefeated pro fighter Max Metzgar. The site covers adult MMA, kids martial arts and personal training, with a free orientation to get started.' },
+  dansfurry: { kind: 'Business website', desc: "Dog grooming and pet care in Thornlands, Queensland. The site presents full grooms, dog washes and spa packages and invites owners to book their pet's session." },
+  kimwell: { kind: 'Business website', desc: 'Business formation experts in Fort Worth, Texas. The site explains their LLC formation, EIN registration and business setup support for new entrepreneurs.' },
+  tsystems: { kind: 'Business website', desc: 'IT services company in Australia. The site introduces the business and its core IT services as a trusted technology partner.' },
+  weuno: { kind: 'Business website', desc: 'UK software and AI development company building custom platforms, AI products, automation and scalable digital systems for growing businesses.' },
+  alquraysh: { kind: 'Online store', desc: 'Halal supermarket on Lincoln Road, Peterborough. The store offers halal meat cut daily, Asian groceries, fruit and veg, with local delivery, open 7 days a week.' },
+  powerplus: { kind: 'Online store', desc: 'Herbal wellness brand with an online store, positioned as premium but accessible. The store presents their herbal products to shoppers.' },
+};
+
 // [category, url, image base name, business name, location]
 export const WORK = [
   ['cleaning', 'https://clearocleaningsolutions.com', 'clearo', 'Clearo Cleaning Solutions', 'Powell & Dublin, Ohio'],
@@ -49,7 +77,7 @@ export const WORK = [
   ['pro', 'https://weuno.com', 'weuno', 'WeUno', 'Software & AI development · United Kingdom'],
   ['stores', 'https://alqurayshsupermarket.com', 'alquraysh', 'Al-Quraysh Supermarket', 'Peterborough, UK'],
   ['stores', 'https://powerplusherbal.com', 'powerplus', 'Power Plus Herbal', 'Herbal wellness store'],
-].map(([n, url, img, name, loc]) => ({ n, url, img, name, loc }));
+].map(([n, url, img, name, loc]) => ({ n, url, img, name, loc, ...ABOUT[img] }));
 
 export const SALE_ITEMS = [
   ['🎄', <>Christmas Sale is live: <b>up to 80% off</b> web design</>],
