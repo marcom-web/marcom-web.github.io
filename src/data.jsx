@@ -8,7 +8,7 @@ export const SITE = {
   whatsappLabel: '+1 (214) 896 4237',
   email: 'sales@marcomgrowth.com',
   instagram: 'https://www.instagram.com/marcomgrowthllc',
-  facebook: 'https://www.facebook.com/profile.php?id=61596092339354',
+  facebook: 'https://www.facebook.com/marcomgrowth',
   web: 'https://marcomgrowth.com',
   leadsUrl:
     'https://script.google.com/macros/s/AKfycbxtE2lOUd-QyVFzR4cw4LbeoNDu6DwC1L6j1IqD0jtoxsXU-BFloOtqiNPrSubJ8Fqd2g/exec',
