@@ -1,5 +1,6 @@
-// Turns the Vite client build into fully rendered static HTML (for SEO and fast first paint),
-// inlines the CSS (no render-blocking request), then writes Brotli + gzip copies of every text file.
+// Turns the Vite client build into fully rendered static HTML pages (for SEO and fast first paint):
+// index.html plus one page per industry (cleaning.html, locksmith.html ...). Inlines the CSS, moves the
+// app script to the end of <body>, updates the sitemap and writes Brotli + gzip copies of text files.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -7,28 +8,36 @@ import { pathToFileURL } from 'node:url';
 
 const dist = path.resolve('dist');
 const ssr = path.resolve('dist-ssr');
-const { render, faqJsonLd } = await import(pathToFileURL(path.join(ssr, 'entry-server.js')).href);
+const { render, head, PAGES } = await import(pathToFileURL(path.join(ssr, 'entry-server.js')).href);
 
-let html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
-html = html
-  .replace('<!--app-html-->', render())
-  .replace('<!--app-head-->', `<script type="application/ld+json">${faqJsonLd}</script>`);
-
+let tpl = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 // inline the stylesheet Vite linked in <head>
-html = html.replace(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/g, (_, href) => {
+tpl = tpl.replace(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/g, (_, href) => {
   const file = path.join(dist, href);
   const css = fs.readFileSync(file, 'utf8');
   fs.rmSync(file);
   return `<style>${css}</style>`;
 });
-// load the app bundle after the content: move Vite's module script from <head> to the end of <body>
-const moduleTag = html.match(/<script type="module" crossorigin src="[^"]+"><\/script>/)?.[0];
+const moduleTag = tpl.match(/<script type="module" crossorigin src="[^"]+"><\/script>/)?.[0];
 if (!moduleTag) throw new Error('module script not found');
-html = html.replace(moduleTag, '').replace('</body>', moduleTag + '\n</body>');
-fs.writeFileSync(path.join(dist, 'index.html'), html);
+tpl = tpl.replace(moduleTag, '').replace('</body>', moduleTag + '\n</body>');
+
+const today = new Date().toISOString().slice(0, 10);
+const urls = [];
+for (const key of PAGES) {
+  const html = tpl
+    .replace('<!--app-head-->', head(key))
+    .replace('<!--app-html-->', render(key))
+    .replace('<body data-trade="">', `<body data-trade="${key}">`);
+  fs.writeFileSync(path.join(dist, key ? key + '.html' : 'index.html'), html);
+  urls.push('https://marcom-web.github.io/' + (key ? key + '.html' : ''));
+}
+urls.push('https://marcom-web.github.io/privacy.html');
+fs.writeFileSync(path.join(dist, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.rmSync(ssr, { recursive: true, force: true });
 
-// precompress text assets
+// precompress text assets (served by Cloudflare/Netlify; GitHub Pages gzips on its own)
 const TEXT = /\.(html|js|mjs|css|svg|xml|txt|json|ico|webmanifest)$/;
 const rows = [];
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((d) => {
@@ -37,17 +46,9 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((d) =
   if (!TEXT.test(f)) return;
   const buf = fs.readFileSync(f);
   if (buf.length < 1024) return;
-  const br = zlib.brotliCompressSync(buf, { params: {
-    [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
-    [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length,
-  } });
-  const gz = zlib.gzipSync(buf, { level: 9 });
-  fs.writeFileSync(f + '.br', br);
-  fs.writeFileSync(f + '.gz', gz);
-  rows.push([path.relative(dist, f), buf.length, gz.length, br.length]);
+  fs.writeFileSync(f + '.br', zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }));
+  fs.writeFileSync(f + '.gz', zlib.gzipSync(buf, { level: 9 }));
+  rows.push([path.relative(dist, f), buf.length]);
 });
 walk(dist);
-const kb = (n) => (n / 1024).toFixed(1).padStart(7) + ' KB';
-console.log('\nfile'.padEnd(34) + 'raw'.padStart(10) + 'gzip'.padStart(11) + 'brotli'.padStart(11));
-rows.sort((a, b) => b[1] - a[1]).forEach(([f, a, g, b]) => console.log(f.padEnd(33) + kb(a) + kb(g) + kb(b)));
-console.log('\nPrerendered dist/index.html with inlined CSS.');
+console.log(`Prerendered ${PAGES.length} pages: ${PAGES.map((k) => (k || 'index') + '.html').join(', ')}`);
