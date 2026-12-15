@@ -120,7 +120,8 @@ function startStreet(root, api) {
     raf = requestAnimationFrame(step);
     const dt = Math.min(64, ts - (lt || ts)) || 16; lt = ts;
     const t = prog();
-    p += (t - p) * (1 - Math.exp(-dt / 140)); // short glide: smooth but not laggy
+    // short glide: smooth but not laggy (shorter when the page's smooth scroll is already easing)
+    p += (t - p) * (1 - Math.exp(-dt / (document.documentElement.classList.contains('lenis') ? 50 : 140)));
     if (Math.abs(t - p) < 0.00003) p = t;
     const u = Math.max(0, Math.min(1, (p - 0.04) / 0.84)), x = u * (N - 1);
     if (!dirty && Math.abs(x - drawn) < 0.002 && Math.abs(p - lastP) < 0.0003) return;

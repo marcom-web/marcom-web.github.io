@@ -2,6 +2,16 @@ import { useEffect, useRef } from 'react';
 import { SERVICE_OPTIONS, SITE, TRADES, waHello } from '../data.jsx';
 import { bus, useLeadForm } from '../hooks.js';
 import { Facebook, Instagram, Mail, Phone, WhatsApp } from '../icons.jsx';
+import { Split } from './Split.jsx';
+
+/** The Marcom chevron as a small 3D object: stacked layers give it depth, scroll turns it. */
+function Mark3D() {
+  return (
+    <div className="m3d" data-s3d="" aria-hidden="true">
+      <div className="m3d-obj">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--z': i }} />)}</div>
+    </div>
+  );
+}
 
 export function Social({ trade }) {
   const tiles = [
@@ -12,11 +22,11 @@ export function Social({ trade }) {
   return (
     <section className="sec social">
       <div className="wrap">
-        <div className="head rv"><p className="eyebrow">Talk to us</p><h2>Come say hi</h2>
+        <div className="head rv"><p className="eyebrow">Talk to us</p><h2><Split>Come say hi</Split></h2>
           <p>Ask a question, send your logo or just tell us your business name.</p></div>
         <div className="tiles">
           {tiles.map(([k, href, icon, h, sub]) => (
-            <a key={k} className={'tile tile-' + k + ' rv'} href={href} target="_blank" rel="noopener">{icon}<b>{h}</b><span>{sub}</span></a>
+            <a key={k} className={'tile tilt tile-' + k + ' rv'} href={href} target="_blank" rel="noopener">{icon}<b>{h}</b><span>{sub}</span></a>
           ))}
         </div>
       </div>
@@ -43,8 +53,9 @@ export function Contact({ trade }) {
     <section className="contact" id="contact">
       <div className="wrap contact-grid">
         <div className="contact-intro rv">
+          <Mark3D />
           <p className="eyebrow">Free quote</p>
-          <h2>Claim your spot</h2>
+          <h2><Split>Claim your spot</Split></h2>
           <p>Tell us about your business. We reply by WhatsApp, phone or email, whichever you prefer.</p>
           <ul className="lines">
             <li><a href={'tel:' + SITE.phone}><Phone />{SITE.phoneLabel}</a></li>

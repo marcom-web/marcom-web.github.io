@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FAQ, PICK, PRICING, STEPS, fmt, pctOff, waLink } from '../data.jsx';
 import { bus, pickService, track } from '../hooks.js';
 import { Slider } from './Work.jsx';
+import { Split } from './Split.jsx';
 
 const GOALS = [['web', 'More calls and bookings'], ['ecom', 'Sell products online'], ['seo', 'Show up on Google']];
 const SIZES = [['small', 'Just starting'], ['grow', 'Growing'], ['big', 'Established']];
@@ -74,7 +75,7 @@ export function Pricing({ trade }) {
         <div className="head head-row rv">
           <div>
             <p className="eyebrow">Christmas prices</p>
-            <h2>Pick your spot</h2>
+            <h2><Split>Pick your spot</Split></h2>
           </div>
           <div className="tabs" role="tablist" aria-label="Service">
             {Object.entries(PRICING).map(([k, v]) => (
@@ -85,7 +86,7 @@ export function Pricing({ trade }) {
         </div>
         <Slider label={PRICING[tab].label + ' plans'} className="plan-slider" resetKey={tab}>
           {PRICING[tab].plans.map((p) => (
-            <article className="plan" key={tab + p[0]}>
+            <article className="plan tilt" key={tab + p[0]}>
               <h3>{p[0]}</h3>
               <p className="muted">{p[3]}</p>
               <Price p={p} />
@@ -105,9 +106,9 @@ export function Steps() {
   return (
     <section className="sec steps-sec">
       <div className="wrap">
-        <div className="head rv"><p className="eyebrow">How it works</p><h2>Open in four steps</h2></div>
+        <div className="head rv"><p className="eyebrow">How it works</p><h2><Split>Open in four steps</Split></h2></div>
         <ol className="steps">
-          {STEPS.map(([h, p], i) => <li className="card rv" key={h}><span className="num">{String(i + 1).padStart(2, '0')}</span><h3>{h}</h3><p>{p}</p></li>)}
+          {STEPS.map(([h, p], i) => <li className="card tilt rv" key={h}><span className="num">{String(i + 1).padStart(2, '0')}</span><h3>{h}</h3><p>{p}</p></li>)}
         </ol>
       </div>
     </section>
@@ -118,7 +119,7 @@ export function Faq() {
   return (
     <section className="sec faq" id="faq">
       <div className="wrap faq-grid">
-        <div className="head rv"><p className="eyebrow">FAQ</p><h2>Good questions</h2>
+        <div className="head rv"><p className="eyebrow">FAQ</p><h2><Split>Good questions</Split></h2>
           <p>Something else on your mind? Ask us on WhatsApp or in the form below.</p></div>
         <div className="qa">
           {FAQ.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}

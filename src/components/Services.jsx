@@ -1,6 +1,7 @@
 import { SERVICES, TRADES, waHello } from '../data.jsx';
 import { pickService, pickTab } from '../hooks.js';
 import { ArrowUpRight } from '../icons.jsx';
+import { Split } from './Split.jsx';
 
 const LINE = ['Cleaning', 'Locksmiths', 'Restaurants', 'Online stores', 'Painters', 'Property', 'Home repair', 'Events and decor'];
 
@@ -15,12 +16,12 @@ export function Services() {
       <div className="wrap">
         <div className="head rv">
           <p className="eyebrow">What we do</p>
-          <h2>Everything a local business needs to get found and booked</h2>
+          <h2><Split>Everything a local business needs to get found and booked</Split></h2>
         </div>
         <div className="svc">
           {SERVICES.map((s, i) => (
             <article className="svc-row rv" key={s.h}>
-              <div className="svc-img">
+              <div className="svc-img" data-s3d="">
                 <img src={`/${s.img}.webp`} alt={s.alt} width="1100" height="900" loading={i ? 'lazy' : undefined} decoding="async" />
               </div>
               <div className="svc-txt">
@@ -44,12 +45,12 @@ export function Niche({ trade }) {
       <div className="wrap">
         <div className="head rv">
           <p className="eyebrow">{trade.label}</p>
-          <h2>What a {trade.noun} website needs</h2>
+          <h2><Split>{`What a ${trade.noun} website needs`}</Split></h2>
           <p>{trade.sub}</p>
         </div>
         <ul className="cards4">
           {trade.feats.map(([h, p], i) => (
-            <li className="card rv" key={h}><span className="num">{String(i + 1).padStart(2, '0')}</span><h3>{h}</h3><p>{p}</p></li>
+            <li className="card tilt rv" key={h}><span className="num">{String(i + 1).padStart(2, '0')}</span><h3>{h}</h3><p>{p}</p></li>
           ))}
         </ul>
         <div className="ctas">
@@ -67,12 +68,12 @@ export function Industries({ current }) {
       <div className="wrap">
         <div className="head rv">
           <p className="eyebrow">Industries</p>
-          <h2>{current ? 'We also build for' : 'Built for businesses like yours'}</h2>
+          <h2><Split>{current ? 'We also build for' : 'Built for businesses like yours'}</Split></h2>
           <p>Every site is planned around how your customers actually buy.</p>
         </div>
         <div className="ind-grid">
           {Object.entries(TRADES).map(([k, t]) => (
-            <a key={k} className={'ind rv' + (k === current ? ' on' : '')} href={`/${k}.html`} aria-current={k === current ? 'page' : undefined}>
+            <a key={k} className={'ind tilt rv' +(k === current ? ' on' : '')} href={`/${k}.html`} aria-current={k === current ? 'page' : undefined}>
               <b>{t.label}</b><span>{t.title} <ArrowUpRight /></span>
             </a>
           ))}

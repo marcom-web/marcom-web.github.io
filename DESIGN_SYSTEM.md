@@ -118,7 +118,7 @@ The base unit is **4px**. Common steps: 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32,
 | Token | Value | Use |
 | --- | --- | --- |
 | `--r-sm` | 10px | small buttons, nav links |
-| `--r` | 12px | buttons, inputs |
+| `--r` | 12px | inputs (buttons are pills, 999px) |
 | `--r-md` | 16px | screenshots |
 | `--r-lg` | 20px | cards, plans, industry tiles |
 | `--r-xl` | 28px | big panels, images, finder, form card, popup, portfolio section corners |
@@ -128,16 +128,24 @@ The base unit is **4px**. Common steps: 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32,
 
 ## Button styles
 
-Base `.btn`: 48px tall, 22px side padding, 12px radius, Plus Jakarta Sans 600 at 15px, 8px gap for an 18px icon.
+Base `.btn`: a **pill** (999px radius), 48px tall, 22px side padding, Plus Jakarta Sans 600 at 15px. Each button ends in a **round arrow badge** (36px, drawn by `::after`; buttons that already contain an icon, a spinner, ghost buttons and cookie buttons have none).
 
-| Class | Look | Hover | Press |
+**Hover animation** (mouse/trackpad only, `@media (hover:hover)`):
+- a fill **wipes across from the left** (`::before`, `scaleX` 0→1, 0.5s `cubic-bezier(.86,0,.07,1)`) and leaves to the right when the pointer goes
+- the text color changes to stay readable on the fill
+- the arrow badge **turns 45°** to point forward and swaps colors
+- press: `scale(.97)`
+
+| Class | Rest | Hover fill | Arrow badge (rest → hover) |
 | --- | --- | --- | --- |
-| `.btn` (primary) | solid `--brand-fill`, white text, faint top highlight and orange shadow | `--brand-hover`, lifts 1px | `--brand-press`, `scale(.98)` |
-| `.btn-secondary` | transparent, 1px `--line-2` border | `rgba(255,255,255,.06)` fill | `.1` fill |
-| `.btn-light` | white, ink text (hero WhatsApp CTA) | `#EDEBE7` | `#E2DFD9` |
-| `.btn-ghost` | no border or fill (cookie Decline) | `.06` fill | |
+| `.btn` (primary) | solid `--brand-fill`, white text, orange shadow | white, ink text | white with orange arrow → `--brand-fill` with white arrow |
+| `.btn-secondary` | transparent, 1px `--line-2` border | `--brand-fill`, white text | `--brand-fill` with white arrow → white with orange arrow |
+| `.btn-light` | white, ink text (hero WhatsApp CTA) | `--brand-fill`, white text | as secondary |
+| `.btn-ghost` | no border or fill (cookie Decline) | `rgba(255,255,255,.08)` | none |
 
-- Sizes: `.btn-lg` is 56px / 28px padding / 16px text, `.btn-sm` is 40px / 16px / 14px, and `.btn-block` is full width.
+The colors are set per variant with `--wipe`, `--on-wipe`, `--ic-bg`, `--ic`, `--ic-bg-h`, `--ic-h`. The gradient is still never used on buttons.
+
+- Sizes: `.btn-lg` is 56px / 28px padding / 16px text / 42px badge, `.btn-sm` is 40px / 16px / 14px / 30px badge, and `.btn-block` is full width with the label on the left and the badge on the right.
 - **Focus:** a 2px `--brand` ring with a 3px gap (`box-shadow`), shown on keyboard focus only.
 - **Disabled:** 60% opacity with a progress cursor (the form while sending, which also shows a spinner).
 - On light surfaces, secondary buttons switch to ink text and an `rgba(13,13,13,.2)` border.
@@ -197,12 +205,15 @@ All animations use `--ease: cubic-bezier(.2,.7,.2,1)` and are switched off under
 
 | What | How |
 | --- | --- |
-| Street hero | canvas frames follow scroll with a 140ms glide (exponential), with a short smoothstep blend at each frame swap. Paused off-screen and in hidden tabs. Light mode on slow devices; a still image for reduced motion. |
+| Smooth scroll | mouse-wheel scrolling glides to a stop over 1.35s (expo-out) using **Lenis** (`useSmoothScroll` in `src/motion.js`). It keeps native scrolling, so sticky elements and scroll events still work. Loaded after the page's `load` event; touch screens keep native scrolling; off for reduced motion. Popups call `smooth.stop()` / `smooth.start()`, and scrollable popup content has `data-lenis-prevent`. |
+| Street hero | canvas frames follow scroll with a 140ms glide (50ms while smooth scroll is running), with a short smoothstep blend at each frame swap. Paused off-screen and in hidden tabs. Light mode on slow devices; a still image for reduced motion. |
 | Hero overlays | headline fades out over the first 10% of the street; the shop caption shows between 10–82%; the end card fades and slides in after 88% |
-| Reveal on scroll | `.rv` elements rise 24px and fade in over 0.7s, once (IntersectionObserver) |
-| Buttons | 0.15–0.18s color, lift 1px on hover, `scale(.98)` on press |
-| Cards | lift 3–4px on hover over 0.2–0.25s |
-| Images | services image zooms to 1.03 over 0.8s on hover |
+| Reveal on scroll | `.rv` elements rise 28px (`translate`) and fade in over 0.8s, once (IntersectionObserver) |
+| Section titles (3D) | `<Split>` (`components/Split.jsx`) wraps each word; when the title's `.rv` parent comes in, the words flip up from `rotateX(-85deg)` one after another (55ms apart). Screen readers read the plain sentence. |
+| Buttons | fill wipe and rotating arrow badge (see Button styles), `scale(.97)` on press |
+| Cards (3D tilt) | `.tilt` cards (portfolio, plans, industries, steps, social tiles) lean towards the pointer, max 7°, lift 6px, with a soft light following the cursor (`useTilt`). Mouse/trackpad only. |
+| Services images (3D) | `[data-s3d]`: each image tips up from a 24° backwards lean and grows from 0.86 to full size as it scrolls in; the photo drifts inside its frame (parallax). `useScroll3D` sets `--p` and `--q`. |
+| Brand mark (3D) | contact section: the chevron mark built from 10 stacked layers, turned by scroll and floating gently (6s loop) |
 | Marquee | 40s linear loop, rotated −1° |
 | Finder result | 0.35s pop (fade plus 8px rise) |
 | Slider | native smooth scroll with snap; dots stretch from 8px to 26px |
@@ -223,7 +234,10 @@ All animations use `--ease: cubic-bezier(.2,.7,.2,1)` and are switched off under
 | `Work` + `ProjectModal` | Work.jsx | filters (`.chips`), slider, accessible dialog (focus trap, Esc, click outside) |
 | `Finder`, `Pricing`, `Steps`, `Faq` | Pricing.jsx | `Pricing` tabs use the arrow-key tab pattern |
 | `Social`, `Contact`, `Footer` | Footer.jsx | `Contact` uses `useLeadForm` |
-| Primitives (CSS) | styles.css | `.btn*`, `.chip`, `.tabs`, `.card`, `.ticks`, `.tag`, `.head`, `.eyebrow`, `.ctas`, `.small` |
+| `Split` | Split.jsx | wrap a plain-text section title: `<h2><Split>Title</Split></h2>`, inside a `.rv` block |
+| `Mark3D` | Footer.jsx | the 3D brand mark in the contact intro |
+| Motion hooks | motion.js | `useSmoothScroll`, `useTilt`, `useScroll3D`, and `smooth` (stop/start) |
+| Primitives (CSS) | styles.css | `.btn*`, `.chip`, `.tabs`, `.card`, `.ticks`, `.tag`, `.head`, `.eyebrow`, `.ctas`, `.small`, `.tilt`, `[data-s3d]` |
 
 ## UI/UX guidelines
 

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CATS, WORK } from '../data.jsx';
 import { ArrowUpRight } from '../icons.jsx';
+import { smooth } from '../motion.js';
+import { Split } from './Split.jsx';
 
 /** A website screenshot in a simple browser frame. */
 export function Shot({ img, alt, sizes, lazy = true }) {
@@ -88,7 +90,7 @@ export function Work({ focus }) {
       <div className="wrap">
         <div className="head rv">
           <p className="eyebrow">Our work</p>
-          <h2>{WORK.length} live websites for real businesses</h2>
+          <h2><Split>{`${WORK.length} live websites for real businesses`}</Split></h2>
           <p>Every shop on the street, and plenty more. Pick your industry and see what we built for businesses like yours.</p>
         </div>
         <div className="chips" role="group" aria-label="Filter by industry">
@@ -98,7 +100,7 @@ export function Work({ focus }) {
         </div>
         <Slider label="Client websites" className="work-slider" resetKey={f}>
           {list.map(([w, i]) => (
-            <a key={w.url} ref={(el) => (cards.current[i] = el)} className="wcard" href={w.url} target="_blank" rel="noopener"
+            <a key={w.url} ref={(el) => (cards.current[i] = el)} className="wcard tilt" href={w.url} target="_blank" rel="noopener"
               aria-haspopup="dialog" onClick={(e) => openDetails(e, i)} style={{ '--h': CATS[w.n].h }}>
               <Shot img={w.img} alt={w.name + ' website'} sizes={SIZES} />
               <div className="wcard-info">
@@ -132,6 +134,7 @@ function ProjectModal({ index, onClose }) {
     const html = document.documentElement;
     const prev = html.style.overflow;
     html.style.overflow = 'hidden';
+    smooth.stop(); // the page behind the popup must not scroll
     const t = setTimeout(() => visit.current?.focus({ preventScroll: true }), 60);
     const onKey = (e) => {
       if (e.key === 'Escape') return onClose();
@@ -143,14 +146,14 @@ function ProjectModal({ index, onClose }) {
       return undefined;
     };
     addEventListener('keydown', onKey);
-    return () => { clearTimeout(t); html.style.overflow = prev; removeEventListener('keydown', onKey); };
+    return () => { clearTimeout(t); html.style.overflow = prev; smooth.start(); removeEventListener('keydown', onKey); };
   }, [show]);
 
   if (!mounted) return null;
   return createPortal(
     <div className={'modal' + (show ? ' show' : '')} role="dialog" aria-modal="true" aria-labelledby="pmTitle" aria-hidden={!show}
       onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal-card" ref={card} style={{ '--h': cat.h }}>
+      <div className="modal-card" data-lenis-prevent="" ref={card} style={{ '--h': cat.h }}>
         <button className="x" type="button" aria-label="Close" onClick={onClose}>&times;</button>
         <div className="modal-shot">{show && <Shot img={w.img} alt={w.name + ' website'} sizes="(max-width:820px) 90vw, 520px" lazy={false} />}</div>
         <div className="modal-body">

@@ -34,6 +34,11 @@ The homepage opens with the 3D street. Most content comes from the street site, 
 - **Steps, FAQ** (also output as FAQPage structured data), **social tiles**, **contact form**, **footer**.
 - **Floating WhatsApp button** on desktop and a **Call / WhatsApp / Free quote** bar on phones.
 - **Cookie consent.** Only shown when analytics or ad pixel IDs are set. Pixels load only after "Accept".
+- **Motion** (`src/motion.js`, details in DESIGN_SYSTEM.md → Animations):
+  - smooth, weighted wheel scrolling (Lenis, ~6.5 KB gzipped, loaded after `load` in its own chunk)
+  - pill buttons with a wipe fill and a rotating arrow badge
+  - 3D flip-up section titles, 3D tilt on cards, scroll-linked 3D services images and a 3D brand mark in the contact section
+  - all of it is off for reduced motion; tilt is mouse-only; touch keeps native scrolling
 
 ## Folder structure
 
@@ -42,6 +47,7 @@ index.html              page shell; <!--app-head--> and <!--app-html--> are fill
 src/
   data.jsx              ALL copy, prices, portfolio, industries, FAQ, contact details, form endpoint
   hooks.js              lead form, validation and spam protection, analytics and pixels, reveal-on-scroll, shared events
+  motion.js             smooth scroll (Lenis), 3D card tilt, scroll-linked 3D
   icons.jsx             inline SVG icons
   App.jsx               page layout (takes tradeKey: '' for home or an industry key)
   main.jsx              browser entry: hydrates the prerendered HTML
@@ -53,7 +59,8 @@ src/
     Services.jsx        Marquee, Services, Niche (industry pages), Industries
     Work.jsx            Shot (browser frame), Slider (shared), Work portfolio + project popup
     Pricing.jsx         price Finder, Pricing, Steps, Faq
-    Footer.jsx          Social tiles, Contact form, Footer
+    Footer.jsx          Social tiles, Contact form (with the 3D brand mark), Footer
+    Split.jsx           splits a section title into words for the 3D reveal
 scripts/prerender.mjs   writes index.html + one page per industry, inlines CSS, writes sitemap.xml, .br/.gz copies
 public/
   street/fd-000..055.webp   street frames, 1280x720 (default)
@@ -143,7 +150,7 @@ npm run preview        # serve dist/ locally
 
 - No sideways scrolling at 360, 390, 820 or 1440 px wide.
 - Layout shift: 0.
-- JavaScript: about 70 KB (about 26 KB gzipped). CSS is inlined; the homepage HTML is about 17 KB gzipped.
+- JavaScript: about 76 KB (about 28 KB gzipped), plus the smooth-scroll chunk (about 6.5 KB gzipped) loaded after the page. CSS is inlined; the homepage HTML is about 17 KB gzipped.
 
 ## Instructions for Future AI Modifications
 
