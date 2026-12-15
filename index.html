@@ -3,81 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marcom Growth | Web Design &amp; Development</title>
-<meta name="description" content="Marcom Growth designs and builds websites and online stores for service businesses. 23 live client sites across the US, Canada, the UK and Australia.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://marcom-web.github.io/">
-<meta property="og:site_name" content="Marcom Growth">
-<meta property="og:title" content="Marcom Growth | Websites that win you customers">
-<meta property="og:description" content="23 live client websites for cleaners, trades, builders, event companies and online stores across the US, Canada, the UK and Australia.">
-<meta property="og:image" content="https://marcom-web.github.io/og-image.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Marcom Growth | Websites that win you customers">
-<meta name="twitter:description" content="23 live client websites for service businesses and online stores.">
-<meta name="twitter:image" content="https://marcom-web.github.io/og-image.jpg">
-<meta name="theme-color" content="#000000">
-<link rel="canonical" href="https://marcom-web.github.io/">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Marcom Growth","url":"https://marcom-web.github.io/","logo":"https://marcom-web.github.io/logo.png","image":"https://marcom-web.github.io/og-image.jpg","description":"Marcom Growth designs and builds websites and online stores for service businesses.","telephone":"+1-281-805-2090","email":"sales@marcomgrowth.com","address":{"@type":"PostalAddress","addressLocality":"Richmond","addressRegion":"TX","addressCountry":"US"},"sameAs":["https://marcomgrowth.com","https://www.instagram.com/marcomgrowthllc","https://www.facebook.com/marcomgrowth"]}</script>
 <!--app-head-->
+<meta name="theme-color" content="#0B0B0C">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 </head>
-<body>
-<!-- splash intro: plain HTML + inline script so it plays before any JS bundle loads -->
-<script>
-(function(){var f=/[?&]intro/.test(location.search),seen=false;try{seen=sessionStorage.getItem('mgIntro')==='1'}catch(e){}
-if(matchMedia('(prefers-reduced-motion: reduce)').matches||(seen&&!f)){document.documentElement.classList.add('no-intro')}else{document.documentElement.classList.add('intro-on');try{history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}var moved=false,guard=true,top0=function(){if(!moved&&guard&&(scrollX||scrollY))scrollTo({top:0,left:0,behavior:'instant'})};['wheel','touchstart','keydown','mousedown'].forEach(function(t){addEventListener(t,function(){moved=true},{passive:true,once:true})});top0();addEventListener('scroll',top0,{passive:true});addEventListener('load',top0,{once:true});addEventListener('intro:done',function(){top0();setTimeout(function(){guard=false},2000)},{once:true});setTimeout(function(){guard=false},8000);setTimeout(function(){document.documentElement.classList.remove('intro-on')},5200)}})();
-</script>
-<div id="intro">
-  <div class="layer l-grad"></div>
-  <div class="layer l-ink">
-    <div class="lock">
-      <svg class="mk" aria-hidden="true" viewBox="-1.75 -1.4 3.65 2.8">
-        <defs>
-          <linearGradient id="ig1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ED1C24"/><stop offset=".7" stop-color="#F25A22"/><stop offset="1" stop-color="#F47B20"/></linearGradient>
-          <linearGradient id="ig2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F47B20"/><stop offset="1" stop-color="#ED1C24"/></linearGradient>
-          <linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <clipPath id="mclip"><polygon points="-0.35,-1.25 0.42,-1.25 1.75,0 0.42,1.25 -0.35,1.25 0.98,0"/><polygon points="-1.55,1.25 -0.78,1.25 0.2,0.18 -0.18,-0.18"/></clipPath>
-        </defs>
-        <polygon class="p1" fill="url(#ig1)" points="-0.35,-1.25 0.42,-1.25 1.75,0 0.42,1.25 -0.35,1.25 0.98,0"/>
-        <polygon class="p2" fill="url(#ig2)" points="-1.55,1.25 -0.78,1.25 0.2,0.18 -0.18,-0.18"/>
-        <g clip-path="url(#mclip)"><rect class="shine" x="-1.8" y="-1.4" width="1.2" height="2.8" fill="url(#sh)" transform="skewX(-20)"/></g>
-      </svg>
-      <div class="word" aria-hidden="true"><span><i>MARCOM</i></span><span><i>GROWTH</i></span></div>
-    </div>
-    <button class="skip" type="button">Skip intro</button>
-    <div class="foot" aria-hidden="true"><span class="tag">Websites that win customers</span><span class="num"><b id="inum">0</b><sup>%</sup></span></div>
-    <div class="bar" id="ibar" aria-hidden="true"></div>
-  </div>
-</div>
-<script>
-// intro sequence
-(function(){
-  const root=document.documentElement,el=document.getElementById('intro');
-  if(!root.classList.contains('intro-on')){el.classList.add('i-done');return}
-  const num=document.getElementById('inum'),bar=document.getElementById('ibar');
-  let ended=false;
-  const finish=()=>{if(ended)return;ended=true;try{sessionStorage.setItem('mgIntro','1')}catch(e){}
-    el.classList.add('i-out');
-    setTimeout(()=>root.classList.remove('intro-on'),420);
-    setTimeout(()=>{el.classList.add('i-done');dispatchEvent(new Event('intro:done'))},1300);};
-  el.querySelector('.skip').addEventListener('click',finish);
-  addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Enter'||e.key===' ')finish()},{once:true});
-  requestAnimationFrame(()=>el.classList.add('i-play'));
-  const D=1900,t0=performance.now();
-  const fontsReady=(document.fonts?document.fonts.ready:Promise.resolve());
-  let fontsOk=false;fontsReady.then(()=>fontsOk=true);setTimeout(()=>fontsOk=true,1500);
-  (function tick(t){if(ended)return;const k=Math.min((t-t0)/D,1),e=1-Math.pow(1-k,2.2);
-    num.textContent=Math.round(e*100);bar.style.transform='scaleX('+e+')';
-    if(k<1||!fontsOk)requestAnimationFrame(tick);else setTimeout(finish,380);})(t0);
-})();
-
-</script>
+<body data-trade="">
 <div id="root"><!--app-html--></div>
 <script type="module" src="/src/main.jsx"></script>
 </body>
