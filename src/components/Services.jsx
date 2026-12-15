@@ -1,64 +1,82 @@
-import { useState } from 'react';
-import { onTabKeys, useTabIndicator } from '../hooks.js';
+import { SERVICES, TRADES, waHello } from '../data.jsx';
+import { pickService, pickTab } from '../hooks.js';
+import { ArrowUpRight } from '../icons.jsx';
 
-const SIZES_STAGE = '(max-width:900px) min(600px,92vw), 560px';
+const LINE = ['Cleaning', 'Locksmiths', 'Restaurants', 'Online stores', 'Painters', 'Property', 'Home repair', 'Events and decor'];
 
-export function Laptop({ img, alt, sizes, lazy = true }) {
+export function Marquee() {
+  const row = (k) => <span key={k}>{LINE.map((t) => <span key={t}>{t}<i>✦</i></span>)}</span>;
+  return <div className="mq" aria-hidden="true"><div>{row(0)}{row(1)}</div></div>;
+}
+
+export function Services() {
   return (
-    <div className="laptop">
-      <div className="lid"><div className="scr">
-        <img src={`/${img}.webp`} srcSet={`/${img}-640.webp 640w, /${img}.webp 960w`} sizes={sizes}
-          width="960" height="600" decoding="async" alt={alt} loading={lazy ? 'lazy' : undefined} />
-      </div></div>
-      <div className="base" />
-    </div>
+    <section className="sec" id="services">
+      <div className="wrap">
+        <div className="head rv">
+          <p className="eyebrow">What we do</p>
+          <h2>Everything a local business needs to get found and booked</h2>
+        </div>
+        <div className="svc">
+          {SERVICES.map((s, i) => (
+            <article className="svc-row rv" key={s.h}>
+              <div className="svc-img">
+                <img src={`/${s.img}.webp`} alt={s.alt} width="1100" height="900" loading={i ? 'lazy' : undefined} decoding="async" />
+              </div>
+              <div className="svc-txt">
+                <h3>{s.h}</h3>
+                <p>{s.p}</p>
+                <a className="btn btn-secondary" href={s.href}
+                  onClick={() => (s.tab ? pickTab(s.tab) : pickService(s.pick))}>{s.cta}</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
-const PANELS = [
-  { tab: 'Websites', k: 'Websites', h: 'Business websites that', box: 'bring in enquiries',
-    p: 'Multi-page sites for service businesses: a clear offer, real proof you are the best choice, and a quote or booking button on every page.',
-    ticks: ['Designed around your brand, not a template', 'Service and location pages built to rank locally', 'Call, quote and booking buttons that convert'],
-    img: 'weuno', alt: 'WeUno website', chip: ['WeUno', 'Software & AI · United Kingdom'] },
-  { tab: 'Online stores', k: 'E-commerce', h: 'Online stores that', box: 'sell 24/7',
-    p: 'Product catalogues, smooth checkout and delivery options, so your customers can go from browsing to paying in a few taps.',
-    ticks: ['Catalogue and categories set up for you', 'Cart and checkout that work on any phone', 'Delivery zones, offers and order alerts'],
-    img: 'alquraysh', alt: 'Al-Quraysh Supermarket website', chip: ['Al-Quraysh Supermarket', 'Peterborough, UK'] },
-  { tab: 'Landing pages', k: 'Landing pages', h: 'One page. One goal.', box: 'More leads.',
-    p: 'Focused pages for offers, launches and ad campaigns, where every section moves the visitor closer to calling or booking.',
-    ticks: ['Built to match your ads and offers', 'Loads fast on mobile data', 'Lead forms straight to your inbox'],
-    img: 'nycbus', alt: 'NYC Ultimate Party Bus website', chip: ['NYC Ultimate Party Bus', 'New York, USA'] },
-];
-
-export function Services() {
-  const [on, setOn] = useState(0);
-  const listRef = useTabIndicator(on);
+/** Industry page only: what a website in this trade needs. */
+export function Niche({ trade }) {
   return (
-    <section className="sec center" id="services">
+    <section className="sec niche">
       <div className="wrap">
-        <h2 className="d rv">Services <span className="g">we offer</span></h2>
-        <p className="sub">From a one-page offer to a full online store, we build what your business needs to get found and get booked.</p>
-        <div className="tabs" role="tablist" aria-label="Services" ref={listRef}><i aria-hidden="true" />
-          {PANELS.map((p, i) => (
-            <button key={i} className={on === i ? 'on' : undefined} role="tab" id={'st' + i} aria-selected={on === i}
-              aria-controls={'sp' + i} tabIndex={on === i ? 0 : -1} onClick={() => setOn(i)} onKeyDown={onTabKeys}>{p.tab}</button>
+        <div className="head rv">
+          <p className="eyebrow">{trade.label}</p>
+          <h2>What a {trade.noun} website needs</h2>
+          <p>{trade.sub}</p>
+        </div>
+        <ul className="cards4">
+          {trade.feats.map(([h, p], i) => (
+            <li className="card rv" key={h}><span className="num">{String(i + 1).padStart(2, '0')}</span><h3>{h}</h3><p>{p}</p></li>
+          ))}
+        </ul>
+        <div className="ctas">
+          <a className="btn" href="#finder">See my price</a>
+          <a className="btn btn-secondary" href={waHello(trade.noun)} target="_blank" rel="noopener">Ask on WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Industries({ current }) {
+  return (
+    <section className="sec inds">
+      <div className="wrap">
+        <div className="head rv">
+          <p className="eyebrow">Industries</p>
+          <h2>{current ? 'We also build for' : 'Built for businesses like yours'}</h2>
+          <p>Every site is planned around how your customers actually buy.</p>
+        </div>
+        <div className="ind-grid">
+          {Object.entries(TRADES).map(([k, t]) => (
+            <a key={k} className={'ind rv' + (k === current ? ' on' : '')} href={`/${k}.html`} aria-current={k === current ? 'page' : undefined}>
+              <b>{t.label}</b><span>{t.title} <ArrowUpRight /></span>
+            </a>
           ))}
         </div>
-        {PANELS.map((p, i) => (
-          <div key={i} className={'panel' + (on === i ? ' on' : '')} id={'sp' + i} role="tabpanel" aria-labelledby={'st' + i}>
-            <div>
-              <div className="k">{p.k}</div>
-              <h3 className="d">{p.h} <span className="box"><span>{p.box}</span></span></h3>
-              <p>{p.p}</p>
-              <ul className="ticks">{p.ticks.map((t) => <li key={t}>{t}</li>)}</ul>
-              <a className="btn hot" href="#contact">Start your project</a>
-            </div>
-            <div className="stage"><div className="orb" />
-              <Laptop img={p.img} alt={p.alt} sizes={SIZES_STAGE} lazy={i > 0} />
-              <div className="chip"><b>{p.chip[0]}</b>{p.chip[1]}</div>
-            </div>
-          </div>
-        ))}
       </div>
     </section>
   );
