@@ -1,39 +1,37 @@
-import { useEffect } from 'react';
-import { Header, Rail, SaleBar, Snow } from './components/Chrome.jsx';
-import { Bands, Hero, Talk } from './components/Hero.jsx';
-import { Services } from './components/Services.jsx';
-import { Rock, Work } from './components/Work.jsx';
-import { Faq, Pricing, Process } from './components/Pricing.jsx';
-import { Footer, XmasPopup } from './components/Footer.jsx';
+import { TRADES } from './data.jsx';
+import { useContactClicks, useReveal } from './hooks.js';
+import { Consent, FloatingContact, Header } from './components/Chrome.jsx';
+import { StreetHero } from './components/Hero.jsx';
+import { Industries, Marquee, Niche, Services } from './components/Services.jsx';
+import { Work } from './components/Work.jsx';
+import { Faq, Pricing, Steps } from './components/Pricing.jsx';
+import { Contact, Footer, Social } from './components/Footer.jsx';
 
-export default function App() {
-  // fade headings in as they scroll into view
-  useEffect(() => {
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { threshold: 0.2 });
-    document.querySelectorAll('.rv').forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
+/** One page of the site. tradeKey is '' for the homepage, or an industry key (e.g. 'locksmith'). */
+export default function App({ tradeKey = '' }) {
+  const trade = TRADES[tradeKey] ? { key: tradeKey, ...TRADES[tradeKey] } : null;
+  useReveal();
+  useContactClicks();
   return (
     <>
-      <SaleBar />
-      <Snow />
-      <Header />
-      <Rail />
+      <a className="skip" href="#main">Skip to content</a>
+      <Header home />
       <main id="main">
-        <Hero />
-        <Talk />
-        <Bands />
+        <StreetHero trade={trade} />
+        <Marquee />
+        {trade && <Niche trade={trade} />}
         <Services />
-        <Work />
-        <Rock />
-        <Pricing />
-        <Process />
+        <Work focus={trade?.work} />
+        <Industries current={tradeKey} />
+        <Pricing trade={trade} />
+        <Steps />
         <Faq />
+        <Social trade={trade} />
+        <Contact trade={trade} />
       </main>
       <Footer />
-      <XmasPopup />
+      <FloatingContact trade={trade} />
+      <Consent />
     </>
   );
 }
