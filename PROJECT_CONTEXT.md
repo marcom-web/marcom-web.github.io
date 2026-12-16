@@ -79,7 +79,12 @@ Files in `public/` that the site no longer uses, and that can be deleted (check 
 
 - **React 19**, written against React. Production builds swap in **Preact** (`preact/compat`, same API) to keep the JavaScript small; see `vite.config.js`. Build with full React using `REACT_RUNTIME=react npm run build`.
 - **Vite 8.** Pages are prerendered with `renderToString`, then hydrated in the browser.
-- **three.js 0.170** for the globe only, in its own lazy chunk (~125 KB gzipped). It loads after the first interaction (scroll, pointer, key) or 3.5 s after load, so it never delays the first paint.
+- **three.js 0.170** for the globe only, in its own lazy chunk (~125 KB gzipped). On desktop it loads after the first interaction (scroll, pointer, key) or 3.5 s after load. **On phones it loads only on the first touch or scroll**, with fewer dots and a lower pixel ratio. It never delays the first paint.
+- **Speed rules that matter on phones:**
+  - Sections below the globe use `content-visibility: auto`, so the browser skips laying them out until they come near the screen (this cut first layout from ~650 ms to ~150 ms on a throttled phone).
+  - The story layers (cities, cards, pins) are `display: none` until the globe boots (`.story.boot`).
+  - The globe loop writes styles through `css()` / `cssVar()`, which skip unchanged values. Scroll handlers read first, then write, once per frame.
+  - Don't animate `background-position` or other paint-heavy properties on scroll; use `transform` and `opacity`.
 - Plain CSS with custom properties. No UI framework.
 - Hosted on **GitHub Pages**, deployed by `.github/workflows/deploy.yml` on every push to `main`.
 
@@ -133,15 +138,17 @@ npm run preview        # serve dist/ locally
 
 ## Quality bar
 
-**Lighthouse** (median of 3 runs, local build, measured on the globe version before the last design tweaks):
+**Lighthouse** (local build, 16 Dec 2026, after the phone speed work):
 
 | | Performance | Accessibility | Best practices | SEO |
 | --- | --- | --- | --- | --- |
-| Mobile | ~69 | 100 | 100 | 100 |
-| Desktop | ~99 | 100 | 100 | 100 |
+| Mobile | ~90 (89–93) | 100 | 100 | 100 |
+| Desktop | 100 | 100 | 100 | 100 |
 
-- Mobile performance is below the 90 target, mainly from three.js work on a throttled phone (TBT 1.4–2.2 s). The earlier street version measured 63 on the same machine. Ideas: start the globe later on phones, or use a lighter canvas globe there.
-- No sideways scrolling at 375 or 1440 px wide. Layout shift: 0.
+- Mobile was ~69 before: the fix was skipping off-screen layout and starting the globe on the first touch on phones (see Tech stack → Speed rules).
+- `content-visibility` is on `.abroad, .svc-sec, .pricing, .steps-sec, .faq` only. On `.contact` it made the footer links fail the touch-target audit, so keep it off there and off the footer.
+- No sideways scrolling at 360, 390, 768, 1024, 1440 or 1920 px. Layout shift: 0.
+- SEO: unique title, description and canonical per page, Open Graph and Twitter cards, ProfessionalService + WebSite + FAQPage structured data, sitemap.xml and robots.txt.
 
 ## Instructions for Future AI Modifications
 

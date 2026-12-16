@@ -38,15 +38,24 @@ const glow = () => glowTex || (glowTex = (() => {
  * isn't available (the section then stays as a plain hero).
  * opts.still: draw one frame and don't animate (reduced motion).
  */
+// Style writes go through css()/cssVar(), which skip values that haven't changed since the last frame.
+// The loop runs every frame while the story is on screen; unchanged writes would still make the
+// browser recheck styles, which is what costs smoothness on phones.
+const memo = new WeakMap();
+const css = (el, prop, v) => { let m = memo.get(el); if (!m) memo.set(el, (m = {})); if (m[prop] !== v) { m[prop] = v; el.style[prop] = v; } };
+const cssVar = (el, prop, v) => { let m = memo.get(el); if (!m) memo.set(el, (m = {})); if (m[prop] !== v) { m[prop] = v; el.style.setProperty(prop, v); } };
+
 export function startStory(root, { still = false, light = false } = {}) {
+  // phones draw fewer dots at a lower pixel ratio: the globe looks the same at that size and boots faster
+  const phone = matchMedia('(max-width: 700px)').matches;
   const $ = (s) => root.querySelector(s);
   const stage = $('.sg-stage'), canvas = $('.sg-gl'), pinsEl = $('.sg-pins'), hero = $('.sg-hero');
   const cities = $('.sg-cities'), rows = [...root.querySelectorAll('.sg-list li')], whead = $('.sg-whead');
   const cards = [...root.querySelectorAll('.sg-card')], dots = [...root.querySelectorAll('.sg-prog i')], hint = $('.sg-hint');
 
   let r;
-  try { r = new WebGLRenderer({ canvas, antialias: !light, alpha: true, powerPreference: 'low-power' }); } catch { return null; }
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, light ? 1 : 1.75));
+  try { r = new WebGLRenderer({ canvas, antialias: !light && !phone, alpha: true, powerPreference: 'low-power' }); } catch { return null; }
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, light ? 1 : phone ? 1.5 : 1.75));
 
   const m = () => VW < 700;
   let VW = 0, VH = 0, mobile = false;
@@ -55,7 +64,7 @@ export function startStory(root, { still = false, light = false } = {}) {
   g.add(new Mesh(new SphereGeometry(R * 0.995, 64, 64), new MeshBasicMaterial({ color: '#0E1620' })));
 
   // land as dots
-  const pts = landGrid(light ? 1.15 : 0.85), pos = new Float32Array(pts.length * 3);
+  const pts = landGrid(light ? 1.15 : phone ? 1.05 : 0.85), pos = new Float32Array(pts.length * 3);
   pts.forEach(([la, lo], i) => { const v = v3(la, lo); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z; });
   const dg = new BufferGeometry(); dg.setAttribute('position', new Float32BufferAttribute(pos, 3));
   const dotsMat = new PointsMaterial({ color: '#D5DDE6', size: 0.018, transparent: true, opacity: 0.85 });
@@ -138,10 +147,10 @@ export function startStory(root, { still = false, light = false } = {}) {
     dotsMat.size = lerp(0.018, mobile ? 0.016 : 0.014, z); dotsMat.opacity = lerp(0.85, 0.7, z);
     homeGlow.scale.setScalar(lerp(0.5, 0.16, z));
 
-    hero.style.opacity = 1 - seg(p, 0.12, 0.24);
-    hero.style.transform = `translateY(${-60 * seg(p, 0.12, 0.28)}px)`;
-    hero.style.visibility = p > 0.26 ? 'hidden' : 'visible';
-    if (hint) hint.style.opacity = 1 - seg(p, 0.02, 0.08);
+    css(hero, 'opacity', 1 - seg(p, 0.12, 0.24));
+    css(hero, 'transform', `translateY(${-60 * seg(p, 0.12, 0.28)}px)`);
+    css(hero, 'visibility', p > 0.26 ? 'hidden' : 'visible');
+    if (hint) css(hint, 'opacity', 1 - seg(p, 0.02, 0.08));
 
     arcs.forEach((a) => {
       const shown = z < 0.5 ? 1 : (a.us ? ease(cityT * US.length - a.k) : 0);
@@ -152,16 +161,16 @@ export function startStory(root, { still = false, light = false } = {}) {
     });
 
     const co = seg(p, 0.38, 0.46) * (1 - seg(p, 0.66, 0.74));
-    cities.style.opacity = co; cities.style.visibility = co > 0.01 ? 'visible' : 'hidden';
-    rows.forEach((el, i) => { const on = cityT * US.length - i; el.style.opacity = on > 0 ? Math.min(1, 0.25 + on) : 0.25; el.classList.toggle('new', on > 0 && on < 1.5); });
+    css(cities, 'opacity', co); css(cities, 'visibility', co > 0.01 ? 'visible' : 'hidden');
+    rows.forEach((el, i) => { const on = cityT * US.length - i; css(el, 'opacity', on > 0 ? Math.min(1, 0.25 + on) : 0.25); el.classList.toggle('new', on > 0 && on < 1.5); });
 
-    r.domElement.style.opacity = 1 - t * 0.8;
+    css(r.domElement, 'opacity', 1 - t * 0.8);
     r.render(scene, cam);
     g.updateMatrixWorld(true);
 
     // pins and tags, with tags nudged so they never overlap or leave the screen
     const pinOp = seg(p, 0.38, 0.44) * (1 - seg(p, 0.7, 0.78));
-    pinsEl.style.visibility = pinOp > 0.01 ? 'visible' : 'hidden';
+    css(pinsEl, 'visibility', pinOp > 0.01 ? 'visible' : 'hidden');
     if (pinOp > 0.01) {
       const placed = [];
       const put = (el, x, y) => {
@@ -169,35 +178,35 @@ export function startStory(root, { still = false, light = false } = {}) {
         for (const [dx, dy] of [[14, -12], [-w - 14, -12], [14, 10], [-w - 14, 10], [-w / 2, -36], [-w / 2, 16]]) {
           const q = [x + dx, y + dy, w, h];
           if (q[0] > 6 && q[0] + w < VW - 6 && !placed.some((o) => q[0] < o[0] + o[2] + 4 && o[0] < q[0] + q[2] + 4 && q[1] < o[1] + o[3] + 3 && o[1] < q[1] + q[3] + 3)) {
-            placed.push(q); el.style.transform = `translate(${q[0]}px,${q[1]}px)`; return true;
+            placed.push(q); css(el, 'transform', `translate(${q[0]}px,${q[1]}px)`); return true;
           }
         }
         return false;
       };
       const [hx, hy] = sc(home); placed.push([hx - 10, hy - 10, 20, 20]);
-      homePin.style.transform = `translate(${hx}px,${hy}px)`; homePin.style.opacity = pinOp;
-      homeTag.style.opacity = put(homeTag, hx, hy) ? pinOp : 0;
+      css(homePin, 'transform', `translate(${hx}px,${hy}px)`); css(homePin, 'opacity', pinOp);
+      css(homeTag, 'opacity', put(homeTag, hx, hy) ? pinOp : 0);
       US.forEach((w, i) => {
         const on = clamp(cityT * US.length - i) * pinOp, [x, y] = sc(usPts[i]);
-        pinEls[i].style.transform = `translate(${x}px,${y}px)`; pinEls[i].style.opacity = on;
+        css(pinEls[i], 'transform', `translate(${x}px,${y}px)`); css(pinEls[i], 'opacity', on);
         const tg = tagEls[i]; if (!tg) return;
         const want = on > 0.01 && (!mobile || MOBILE_TAGS.includes(w.geo[2]));
-        tg.style.opacity = want && put(tg, x, y) ? on : 0;
+        css(tg, 'opacity', want && put(tg, x, y) ? on : 0);
       });
     }
 
     // pins open into website cards
-    whead.style.opacity = seg(p, 0.8, 0.92); whead.style.visibility = p > 0.79 ? 'visible' : 'hidden';
+    css(whead, 'opacity', seg(p, 0.8, 0.92)); css(whead, 'visibility', p > 0.79 ? 'visible' : 'hidden');
     if (t > 0 && !loaded) { loaded = true; cards.forEach((c) => { const im = c.querySelector('img'); im.src = im.dataset.src; }); }
     cards.forEach((el, i) => {
       const s = S[i], ti = ease((t - i * 0.025) / 0.7);
-      if (!s || !s.show || t <= 0) { el.style.visibility = 'hidden'; el.tabIndex = -1; return; }
+      if (!s || !s.show || t <= 0) { css(el, 'visibility', 'hidden'); el.tabIndex = -1; return; }
       const [x, y] = sc(usPts[i]), w = lerp(16, s.w, ti), h = lerp(16, s.h, ti);
-      el.style.visibility = 'visible';
-      el.style.transform = `translate(${lerp(x - 8, s.x, ti)}px,${lerp(y - 8, s.y, ti)}px)`;
-      el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.opacity = Math.min(1, ti * 4);
-      el.style.setProperty('--shot', Math.max(0, h - s.meta) + 'px'); el.style.setProperty('--ti', ti);
-      el.tabIndex = ti > 0.98 ? 0 : -1; el.style.pointerEvents = ti > 0.98 ? 'auto' : 'none';
+      css(el, 'visibility', 'visible');
+      css(el, 'transform', `translate(${lerp(x - 8, s.x, ti)}px,${lerp(y - 8, s.y, ti)}px)`);
+      css(el, 'width', w + 'px'); css(el, 'height', h + 'px'); css(el, 'opacity', Math.min(1, ti * 4));
+      cssVar(el, '--shot', Math.max(0, h - s.meta) + 'px'); cssVar(el, '--ti', ti);
+      el.tabIndex = ti > 0.98 ? 0 : -1; css(el, 'pointerEvents', ti > 0.98 ? 'auto' : 'none');
     });
     dots.forEach((el, i) => el.classList.toggle('on', p >= [0, 0.16, 0.4, 0.68][i]));
   };

@@ -22,13 +22,15 @@ export function GlobeHero({ trade }) {
     if (reduce) setStill(true);
     let stop = null, dead = false;
     // The 3D globe starts on the visitor's first scroll, touch, key or mouse move, or once the browser
-    // is idle a few seconds after load, whichever comes first. Until then a light CSS globe stands in,
-    // so first paint and first input are never held up by WebGL.
+    // is idle a few seconds after load, whichever comes first. Phones skip the timer and wait for the first
+    // touch or scroll, so a visitor who only reads the hero never pays for WebGL. Until then a light CSS
+    // globe stands in, and the story layers (cities, cards, pins) are not laid out at all.
     const EV = ['scroll', 'pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'];
     let started = false, timer = 0;
     const boot = () => {
       if (started || dead) return;
       started = true; clear();
+      ref.current?.classList.add('boot');
       import('../globe/story.js').then(({ startStory }) => {
         if (dead) return;
         stop = startStory(ref.current, { still: reduce, light });
@@ -38,7 +40,8 @@ export function GlobeHero({ trade }) {
     const clear = () => { EV.forEach((e) => removeEventListener(e, boot)); removeEventListener('load', arm); clearTimeout(timer); };
     const arm = () => { timer = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(boot, { timeout: 2000 }) : boot()), 3500); };
     EV.forEach((e) => addEventListener(e, boot, { once: true, passive: true }));
-    if (document.readyState === 'complete') arm(); else addEventListener('load', arm, { once: true });
+    const phone = matchMedia('(pointer: coarse), (max-width: 700px)').matches;
+    if (!phone) { if (document.readyState === 'complete') arm(); else addEventListener('load', arm, { once: true }); }
     return () => { dead = true; clear(); stop?.(); };
   }, []);
 
@@ -82,7 +85,7 @@ export function GlobeHero({ trade }) {
           {US.map((w, i) => (
             <a key={w.img} className="sg-card" href={w.url} tabIndex={i < GRID ? 0 : -1} aria-hidden={i >= GRID || undefined}
               onClick={(e) => { e.preventDefault(); openProject(WORK.indexOf(w)); }}>
-              <span className="sg-shot"><img data-src={`/${w.img}-640.webp`} alt="" width="640" height="400" decoding="async" /></span>
+              <span className="sg-shot"><img data-src={`/${w.img}-640.webp`} alt={w.name + ' website'} width="640" height="400" decoding="async" /></span>
               <span className="sg-meta"><b>{w.name}</b><span>{city(w)}</span></span>
             </a>
           ))}

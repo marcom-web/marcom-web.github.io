@@ -178,7 +178,7 @@ p{text-wrap:pretty}
 .sg-whead .eyebrow{margin-bottom:10px}
 .sg-whead h2{font-size:clamp(22px,2.6vw,38px)}
 .sg-cards{position:absolute;inset:0;z-index:4;pointer-events:none}
-.sg-card{position:absolute;left:0;top:0;display:flex;flex-direction:column;overflow:hidden;border-radius:calc(8px + var(--ti,0) * 8px);background:var(--surface);border:1px solid var(--line-2);box-shadow:0 24px 50px -24px rgba(0,0,0,.9);visibility:hidden;transition:border-color .2s}
+.sg-card{position:absolute;left:0;top:0;contain:layout paint;will-change:transform;display:flex;flex-direction:column;overflow:hidden;border-radius:calc(8px + var(--ti,0) * 8px);background:var(--surface);border:1px solid var(--line-2);box-shadow:0 24px 50px -24px rgba(0,0,0,.9);visibility:hidden;transition:border-color .2s}
 .sg-card:hover,.sg-card:focus-visible{border-color:var(--brand)}
 .sg-shot{display:block;height:var(--shot,0px);overflow:hidden;background:#0E1620;flex:none}
 .sg-shot img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .6s var(--ease)}
@@ -428,8 +428,10 @@ p{text-wrap:pretty}
 .contact-intro>p:not(.eyebrow){color:var(--muted);font-size:var(--fs-md);margin:16px 0 28px}
 .lines{list-style:none;display:grid;gap:12px}
 .lines a{display:inline-flex;align-items:center;gap:12px;font-weight:500}
-.lines svg{width:20px;height:20px;color:var(--brand-ink)}
+.lines svg{box-sizing:content-box;width:18px;height:18px;padding:9px;border-radius:50%;background:var(--brand-fill);color:#fff;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .3s var(--ease)}
+.lines svg.wa-logo{fill:#fff;stroke:none}
 .lines a:hover{color:var(--brand-ink)}
+.lines a:hover svg{transform:scale(1.08)}
 .form-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);padding:clamp(22px,3vw,36px);box-shadow:var(--shadow)}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .fields label{display:grid;gap:8px;font-size:var(--fs-sm);font-weight:600}
@@ -458,7 +460,8 @@ form .small{margin-top:14px;text-align:center}
 .ftr-grid img{height:32px;width:auto}
 .ftr-grid p{color:var(--muted);font-size:var(--fs-sm);margin-top:16px;max-width:28em}
 .ftr h3{font:600 var(--fs-sm) var(--font-body);color:var(--text);margin-bottom:14px}
-.ftr nav,.ftr-grid>div:last-child{display:flex;flex-direction:column;gap:10px}
+.ftr nav,.ftr-grid>div:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.ftr nav a,.ftr-grid>div:last-child a{display:flex;align-items:center;min-height:32px}
 .ftr-grid a{color:var(--muted);font-size:var(--fs-sm);transition:color .18s;overflow-wrap:anywhere}
 .ftr-grid a:hover{color:var(--text)}
 .socials{display:flex;gap:10px;margin-top:20px}
@@ -500,6 +503,13 @@ form .small{margin-top:14px;text-align:center}
 .modal-body .small{color:var(--muted);margin-top:16px}
 .x{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;background:var(--surface-2);color:#fff;border:1px solid var(--line-2);font-size:24px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 
+/* Speed: the story layers only exist once the globe has booted (see Story.jsx) */
+.story:not(.boot) :is(.sg-cities,.sg-whead,.sg-cards,.sg-pins){display:none}
+/* Speed: sections below the globe are only laid out and painted when they come near the screen.
+   The sizes are rough guesses for the first layout; `auto` remembers the real size once seen. */
+.abroad,.svc-sec,.pricing,.steps-sec,.faq{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.abroad{contain-intrinsic-size:auto 520px}.steps-sec{contain-intrinsic-size:auto 700px}
+
 /* reveal on scroll (only once JS has marked the page). Uses `translate`, not `transform`,
    so it combines with the 3D tilt on the same element. */
 .rv-on .rv{opacity:0;translate:0 32px;transition:opacity .8s var(--ease),translate 1s var(--ease),scale 1s var(--ease)}
@@ -525,8 +535,7 @@ form .small{margin-top:14px;text-align:center}
 .slider.rv.in .slider-track>:nth-child(3),.qa.rv.in>:nth-child(3){transition-delay:180ms}
 .slider.rv.in .slider-track>:nth-child(4),.qa.rv.in>:nth-child(4){transition-delay:270ms}
 .qa.rv.in>:nth-child(5){transition-delay:360ms}.qa.rv.in>:nth-child(6){transition-delay:450ms}.qa.rv.in>:nth-child(n+7){transition-delay:540ms}
-/* section backgrounds drift slowly as you scroll (useScroll3D sets --q) */
-.drift{background-position:0 calc(var(--q,0) * 60px)}
+/* (.drift background parallax removed: it repainted whole sections on every scroll frame) */
 
 /* section titles: words flip up in 3D, one after another, when the title scrolls in (Split.jsx) */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

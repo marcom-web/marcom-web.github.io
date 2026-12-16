@@ -26,8 +26,7 @@ export function useSmoothScroll() {
     const boot = () => import('lenis').then(({ default: Lenis }) => {
       if (dead) return;
       const lenis = new Lenis({
-        duration: 1.35,                                    // seconds to glide to rest after a wheel tick
-        easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)), // expo out
+        lerp: 0.085,                                       // each frame closes 8.5% of the gap: a soft, even glide
         smoothWheel: true,
         wheelMultiplier: 0.9,
         anchors: true,                                     // # links glide too (Lenis honours scroll-padding-top for the header)
@@ -114,12 +113,13 @@ export function useScroll3D() {
     const run = () => {
       raf = 0;
       const H = innerHeight;
-      vis.forEach((el) => {
-        const r = el.getBoundingClientRect();
-        const p = Math.max(0, Math.min(1, (H - r.top) / (H * 0.75)));
-        const q = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - H / 2) / (H / 2 + r.height / 2)));
-        el.style.setProperty('--p', p.toFixed(3));
-        el.style.setProperty('--q', q.toFixed(3));
+      // read every position first, then write, so the browser lays out once per frame
+      const rects = [...vis].map((el) => [el, el.getBoundingClientRect()]);
+      rects.forEach(([el, r]) => {
+        const p = Math.max(0, Math.min(1, (H - r.top) / (H * 0.75))).toFixed(3);
+        const q = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - H / 2) / (H / 2 + r.height / 2))).toFixed(3);
+        if (el._p !== p) { el._p = p; el.style.setProperty('--p', p); }
+        if (el._q !== q) { el._q = q; el.style.setProperty('--q', q); }
       });
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(run); };

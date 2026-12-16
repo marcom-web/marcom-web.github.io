@@ -29,7 +29,7 @@ export function Contact({ trade }) {
   }, []);
   const sending = status === 'sending';
   return (
-    <section className="contact drift" id="contact" data-s3d="">
+    <section className="contact" id="contact">
       <div className="wrap contact-grid">
         <div className="contact-intro rv">
           <Mark3D />

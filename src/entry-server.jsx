@@ -24,7 +24,9 @@ export function head(tradeKey) {
     '@context': 'https://schema.org', '@type': 'ProfessionalService', name: 'Marcom Growth', url: SITE.url,
     logo: SITE.url + 'logo.png', image: SITE.url + 'og-image.jpg', telephone: '+1-281-805-2090', email: SITE.email,
     address: { '@type': 'PostalAddress', addressLocality: 'Richmond', addressRegion: 'TX', addressCountry: 'US' },
-    areaServed: ['US', 'CA', 'GB', 'AU'], sameAs: [SITE.web, SITE.instagram, SITE.facebook],
+    areaServed: ['US', 'CA', 'GB', 'AU'], sameAs: [SITE.web, SITE.instagram, SITE.facebook], priceRange: 'From $250',
+  }, {
+    '@context': 'https://schema.org', '@type': 'WebSite', name: 'Marcom Growth', url: SITE.url,
   }, {
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
@@ -34,6 +36,7 @@ export function head(tradeKey) {
     `<meta name="description" content="${esc(desc)}">`,
     `<link rel="canonical" href="${url}">`,
     `<meta property="og:type" content="website">`,
+    `<meta property="og:locale" content="en_US">`,
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:site_name" content="Marcom Growth">`,
     `<meta property="og:title" content="${esc(title)}">`,

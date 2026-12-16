@@ -15,7 +15,10 @@ export function Header({ home }) {
     // the header turns solid once the globe story has scrolled past
     const story = document.querySelector('.story');
     const targets = NAV.map(([h]) => document.querySelector(h)).filter(Boolean);
-    const on = () => {
+    let raf = 0;
+    const on = () => { if (!raf) raf = requestAnimationFrame(check); };
+    const check = () => {
+      raf = 0;
       setSolid(story ? story.getBoundingClientRect().bottom < 90 : scrollY > 8);
       // highlight the section being read: the last one whose top has passed 40% of the screen
       let cur = '';
@@ -23,9 +26,9 @@ export function Header({ home }) {
       if (cur === '#how-it-works' || cur === '#faq' || cur === '#pricing') { const c = document.querySelector('#contact'); if (c && c.getBoundingClientRect().top < innerHeight * 0.4) cur = ''; }
       setActive(cur);
     };
-    on();
+    check();
     addEventListener('scroll', on, { passive: true });
-    return () => removeEventListener('scroll', on);
+    return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf); };
   }, []);
   useEffect(() => {
     if (!open) return undefined;
