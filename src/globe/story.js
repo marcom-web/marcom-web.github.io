@@ -1,8 +1,9 @@
 // The globe scroll story (loaded lazily, after the page's `load` event, so three.js never delays first paint).
-//   0    – .16  hero: globe rises from the bottom, leads travel along arcs into Richmond, TX
-//   .16  – .40  the globe turns and zooms into the US
-//   .40  – .66  US client pins drop one by one, each with an arc from Texas
-//   .68  – .94  every pin grows into a card with that client's website, settling into a grid
+// The stage numbers below are on the original timeline; pace() squeezes it so the hero and the zoom into
+// the US happen in one scroll, then the cities, then the cards. Scroll share of each part:
+//   0    – .18  hero fades while the globe turns and zooms into Richmond, TX and the US   (old 0 – .40)
+//   .18  – .48  US client pins drop one by one, each with an arc from Texas              (old .40 – .66)
+//   .48  – 1    every pin grows into a card with that client's website, settling into a grid (old .66 – 1)
 // Everything is driven by one number, the scroll progress through the pinned section.
 import {
   AdditiveBlending, BackSide, BufferGeometry, CanvasTexture, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
@@ -131,7 +132,10 @@ export function startStory(root, { still = false, light = false } = {}) {
   };
 
   let time = 0;
-  const draw = (p) => {
+  // new scroll progress -> original timeline (piecewise linear)
+  const pace = (x) => (x < 0.18 ? (x / 0.18) * 0.4 : x < 0.48 ? 0.4 + ((x - 0.18) / 0.3) * 0.26 : 0.66 + ((x - 0.48) / 0.52) * 0.34);
+  const draw = (pRaw) => {
+    const p = pace(pRaw);
     if (stage.clientWidth !== VW || stage.clientHeight !== VH) resize();
     const z = seg(p, 0.16, 0.4), cityT = (p - 0.42) / 0.22, t = seg(p, 0.68, 0.94);
     // hero pose: the globe's top sits just under the hero text

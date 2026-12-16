@@ -19,7 +19,7 @@ The homepage opens with a scroll story on a 3D dot globe, in the Marcom brand (d
 
 ## Features
 
-- **Globe scroll story** (`Story.jsx` + `src/globe/story.js`). One pinned section, 600vh tall (520vh on phones):
+- **Globe scroll story** (`Story.jsx` + `src/globe/story.js`). One pinned section, 420vh tall (380vh on phones):
   1. Hero: headline, CTAs and trust list over a glowing dot globe with arcs leaving Richmond, TX.
   2. The globe turns and zooms into the US.
   3. Pins drop on the cities of 12 US clients while a list counts them.
@@ -90,7 +90,7 @@ Files in `public/` that the site no longer uses, and that can be deleted (check 
 
 ### How the globe story works (`src/globe/story.js`)
 
-- **Progress.** One value `p` (0–1) from the scroll position inside `.story`. Stages: hero 0–.16, zoom .16–.40, cities .40–.66, cards .68–.94.
+- **Progress.** One value `p` (0–1) from the scroll position inside `.story`. Scroll pacing (`pace()`): hero fades while the globe zooms into the US in the first .18 (about one screen), cities .18–.48, cards .48–1. The stage numbers inside `draw()` are on the original timeline and pace() maps scroll onto it.
 - **Globe.** ~15,000 land dots (scanline fill in `land.js`, ~36 ms), a rim glow shader and arcs with travelling light sprites.
 - **Pins, tags and cards are HTML**, placed by projecting 3D points to the screen, so they stay sharp and clickable. Card slots are computed under the `.sg-whead` heading: 4×2 on desktop, 2×4 on phones (`GRID = 8` in `data.jsx`).
 - **Pausing.** Rendering runs only while the section is on screen. Card images load from `data-src` once the cards start.
