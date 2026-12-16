@@ -26,5 +26,7 @@ export default defineConfig(({ command }) => ({
     target: 'es2020',
     modulePreload: { polyfill: false },
     reportCompressedSize: false,
+    // three.js (the globe) is one lazy chunk of ~500 KB (~125 KB gzipped), loaded after first paint.
+    chunkSizeWarningLimit: 560,
   },
 }));

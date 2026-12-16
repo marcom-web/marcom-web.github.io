@@ -7,97 +7,89 @@ Marketing site for **Marcom Growth**, a Richmond, Texas agency that builds websi
 - Live site: https://marcom-web.github.io/
 - Repo: https://github.com/marcom-web/marcom-web.github.io (branch `main`, deployed by GitHub Actions)
 
-The site is a single React + Vite app. It replaced two earlier sites:
+The site is a single React + Vite app. Earlier versions are in git history:
 
-| Earlier site | Where it is now |
+| Earlier version | Where it is now |
 | --- | --- |
 | The React site (Three.js logo hero, 23-client portfolio) | git history before commit `debdf2b` |
+| The 3D street hero (canvas frames of a shop street) | git history up to commit `acf7089` (`src/components/Hero.jsx`) |
 | The "3D street" static site | repo `marcom-web/marcom-3d` |
 
-The homepage opens with the 3D street. Most content comes from the street site, plus the full portfolio from the old React site.
+The homepage opens with a scroll story on a 3D dot globe, in the Marcom brand (dark navy, red, Montserrat + Roboto).
 
 ## Features
 
-- **3D street hero.** Scrolling moves a camera along a street at dusk. Every shop window shows a real client's website.
-  - A route line along the top marks each shop as a stop, and a caption offers "Visit their site".
-  - The street ends at an empty shop. Visitors type their business name and it appears live on the shop screen, and the contact form's business field fills in.
-- **Industry pages.** Cleaning, events, home repair, locksmith, online store, painting, property and restaurant. Each is prerendered as `/<key>.html` with its own:
-  - headline, intro and "What a ___ website needs" block
-  - preselected price finder answers and portfolio filter
-  - prefilled WhatsApp message
-  - title, description and canonical URL
-- **Services**: website, SEO, AI assistant, branding.
-- **Portfolio**: 23 live client sites with industry filters, a swipeable slider, and a details popup for each project.
-- **Industries grid** linking to the industry pages.
-- **Price finder**: 2 questions lead to a recommended plan, then "Get this plan" (prefills the form) or WhatsApp.
-- **Pricing**: Website, Online store and SEO tabs. Christmas prices with "Save X%" badges, in a slider.
-- **Steps, FAQ** (also output as FAQPage structured data), **social tiles**, **contact form**, **footer**.
-- **Floating WhatsApp button** on desktop and a **Call / WhatsApp / Free quote** bar on phones.
+- **Globe scroll story** (`Story.jsx` + `src/globe/story.js`). One pinned section, 600vh tall (520vh on phones):
+  1. Hero: headline, CTAs and trust list over a glowing dot globe with arcs leaving Richmond, TX.
+  2. The globe turns and zooms into the US.
+  3. Pins drop on the cities of 12 US clients while a list counts them.
+  4. The first 8 pins grow into cards with that client's website, settling into a 4×2 grid ("Our work"). `#work` lands here.
+- **More of our work** (`Abroad.jsx`): a slider with the other 15 sites (4 US, plus Canada, the UK and Australia).
+- **Project popup**: every portfolio card opens a dark popup (big preview in a browser frame, description, type, industry, "Visit the website"). One `ProjectHost` serves the whole page; cards call `openProject(index)`.
+- **Industry pages.** Cleaning, events, home repair, locksmith, online store, painting, property and restaurant. Each is prerendered as `/<key>.html` with its own headline, "What a ___ website needs" block, preselected plan-picker answers, prefilled WhatsApp message, title, description and canonical URL.
+- **What we do**: a bento grid of 4 animated tiles (website preview cycling real client sites, Google ranking, AI missed-call reply chat, brand kit).
+- **Pricing**: Website, Online store and SEO tabs with Christmas prices and "Save X%" badges. A slim plan picker (two questions) highlights the matching plan with "Recommended for you" and slides to it.
+- **How it works**: a timeline whose red line draws with scroll; each step lights up, ending on "You're on the map".
+- **FAQ** (also output as FAQPage structured data), **contact form** (with the 3D brand mark), **footer** with industry links and small WhatsApp / Instagram / Facebook / email / phone icons.
+- **Navigation**: Our work, What we do, Pricing, How it works, FAQ. Labels match the section names; the current section is underlined while scrolling.
+- **Floating WhatsApp button** (official logo) on desktop and a **Call / WhatsApp / Free quote** bar on phones.
 - **Cookie consent.** Only shown when analytics or ad pixel IDs are set. Pixels load only after "Accept".
-- **Motion** (`src/motion.js`, details in DESIGN_SYSTEM.md → Animations):
-  - smooth, weighted wheel scrolling (Lenis, ~6.5 KB gzipped, loaded after `load` in its own chunk)
-  - pill buttons with a wipe fill and a rotating arrow badge
-  - 3D flip-up section titles, 3D tilt on cards, scroll-linked 3D services images and a 3D brand mark in the contact section
-  - all of it is off for reduced motion; tilt is mouse-only; touch keeps native scrolling
+- **Motion** (details in DESIGN_SYSTEM.md → Animations): Lenis smooth wheel scrolling, slow wipe-fill pill buttons, 3D flip-up titles, card tilt, staggered reveals, a scroll progress bar and a brand-red scrollbar. All off for reduced motion.
 
 ## Folder structure
 
 ```
 index.html              page shell; <!--app-head--> and <!--app-html--> are filled per page at build time
 src/
-  data.jsx              ALL copy, prices, portfolio, industries, FAQ, contact details, form endpoint
-  hooks.js              lead form, validation and spam protection, analytics and pixels, reveal-on-scroll, shared events
-  motion.js             smooth scroll (Lenis), 3D card tilt, scroll-linked 3D
-  icons.jsx             inline SVG icons
+  data.jsx              ALL copy, prices, portfolio (WORK + GEO coordinates), US / ABROAD lists, industries, FAQ, contact details, form endpoint
+  hooks.js              lead form, validation and spam protection, analytics and pixels, reveal-on-scroll, shared events (bus, openProject, pickTab, pickService)
+  motion.js             smooth scroll (Lenis), 3D card tilt, scroll-linked 3D (--p / --q)
+  icons.jsx             inline SVG icons (incl. the official WhatsApp logo)
   App.jsx               page layout (takes tradeKey: '' for home or an industry key)
   main.jsx              browser entry: hydrates the prerendered HTML
   entry-server.jsx      build entry: renders each page and builds its <head> (title, meta, JSON-LD)
   styles.css            the whole design system and layout (see DESIGN_SYSTEM.md)
+  globe/
+    land.js             simplified world land polygons and a fast dot-grid fill
+    story.js            the three.js globe, arcs, pins and the card animation (lazy-loaded)
   components/
-    Chrome.jsx          Header, FloatingContact (WhatsApp + mobile quick bar), Consent
-    Hero.jsx            StreetHero: the canvas street engine and the name-on-the-shop feature
-    Services.jsx        Marquee, Services, Niche (industry pages), Industries
-    Work.jsx            Shot (browser frame), Slider (shared), Work portfolio + project popup
-    Pricing.jsx         price Finder, Pricing, Steps, Faq
-    Footer.jsx          Social tiles, Contact form (with the 3D brand mark), Footer
+    Chrome.jsx          Header (with current-section highlight), FloatingContact, Consent
+    Story.jsx           GlobeHero: the prerendered hero, city list and cards; boots story.js after load
+    Abroad.jsx          "More of our work" slider
+    Services.jsx        Marquee, Services (bento grid), Niche (industry pages)
+    Work.jsx            Slider (shared), ProjectHost + project popup
+    Pricing.jsx         Pricing (with plan picker), Steps (timeline), Faq
+    Footer.jsx          Contact form (with the 3D brand mark), Footer
     Split.jsx           splits a section title into words for the 3D reveal
 scripts/prerender.mjs   writes index.html + one page per industry, inlines CSS, writes sitemap.xml, .br/.gz copies
 public/
-  street/fd-000..055.webp   street frames, 1280x720 (default)
-  street/hd-000..055.webp   street frames, 1920x1080 (big / high-density screens)
-  fonts/sora.woff2, fonts/jakarta.woff2   self-hosted variable fonts (latin)
-  s-w|s-seo|s-ai|s-br.webp  service images;  hd.webp  contact background
-  <client>.webp / <client>-640.webp       portfolio screenshots
-  privacy.html, brief.html, robots.txt, favicons, logo.png, og-image.jpg
+  fonts/montserrat.woff2, fonts/roboto.woff2   self-hosted variable fonts (latin, from @fontsource-variable)
+  <client>.webp / <client>-640.webp           portfolio screenshots
+  mark.webp, logo.png, og-image.jpg, favicons, privacy.html, brief.html, robots.txt
 .env.example            optional settings (copy to .env; .env is git-ignored)
 ```
 
-Files in `public/` that the new site no longer uses, and that can be deleted:
+Files in `public/` that the site no longer uses, and that can be deleted (check `brief.html` and `privacy.html` first):
+- `street/` (the old street frames), `hd.webp`, `s-*.webp`
 - `hero3d.min.js`, `three.module.min.js`, `RoomEnvironment.js`, `mark-3d.webp`, `marcom-site-update.zip`
-- old fonts: `bricolage`, `figtree-*`, `manrope-*`, `sg-*`, `michroma`
+- old fonts in `public/` root: `bricolage`, `figtree-*`, `manrope-*`, `sg-*`, `michroma`, and `fonts/sora`, `fonts/jakarta`
 - the `*.jpg` portfolio originals
 
 ## Tech stack
 
 - **React 19**, written against React. Production builds swap in **Preact** (`preact/compat`, same API) to keep the JavaScript small; see `vite.config.js`. Build with full React using `REACT_RUNTIME=react npm run build`.
 - **Vite 8.** Pages are prerendered with `renderToString`, then hydrated in the browser.
+- **three.js 0.170** for the globe only, in its own lazy chunk (~125 KB gzipped). It loads after the first interaction (scroll, pointer, key) or 3.5 s after load, so it never delays the first paint.
 - Plain CSS with custom properties. No UI framework.
-- **The street is not WebGL.** It's 56 pre-rendered frames drawn on a 2D `<canvas>` and scrubbed by scroll position.
 - Hosted on **GitHub Pages**, deployed by `.github/workflows/deploy.yml` on every push to `main`.
 
-### How the street hero works (`src/components/Hero.jsx`)
+### How the globe story works (`src/globe/story.js`)
 
-- **Frames.** Frames load coarse-to-fine (every 8th, then 4th, 2nd, 1st), 4 at a time, after the page's `load` event. Frame 0 loads straight away.
-- **Before frames arrive.** A tiny blurred poster is inlined in the CSS so something shows instantly. It's tiny on purpose, so it never counts as the page's largest paint.
-- **Drawing.** The camera position follows scroll with a 140 ms glide. Each draw shows one sharp frame panned with the camera, plus a short blend only at the frame swap.
-- **Sharpness.** The canvas uses the screen's pixel density (capped at 2× and 2400 px wide). Screens that would upscale the 1280px frames by more than 1.25× get the 1920px `hd-` frames.
-- **Light mode** (≤2 GB memory, ≤2 CPU cores, Save-Data or 2G): loads every 2nd frame and skips the blend.
-- **Reduced motion:** a still street with the hero text. No scrubbing.
-- **Pausing.** Animation stops when the street is off-screen (IntersectionObserver) or the tab is hidden.
-- **Camera maths.** Everything is calibrated in 1280×720 frame units:
-  - The `1.075` overscan, `19.3` and `37` constants come from the camera's movement in the render.
-  - The empty shop's screen is at x 416–776, y 376–572 in the last frame.
-- **Shop timing.** `STREET` in `data.jsx` holds the 6 shops in order, with the scroll progress (0–1) at which each is in front of the camera.
+- **Progress.** One value `p` (0–1) from the scroll position inside `.story`. Stages: hero 0–.16, zoom .16–.40, cities .40–.66, cards .68–.94.
+- **Globe.** ~15,000 land dots (scanline fill in `land.js`, ~36 ms), a rim glow shader and arcs with travelling light sprites.
+- **Pins, tags and cards are HTML**, placed by projecting 3D points to the screen, so they stay sharp and clickable. Card slots are computed under the `.sg-whead` heading: 4×2 on desktop, 2×4 on phones (`GRID = 8` in `data.jsx`).
+- **Pausing.** Rendering runs only while the section is on screen. Card images load from `data-src` once the cards start.
+- **Fallbacks.** No WebGL → the CSS poster globe stays. Reduced motion → the `.still` hero without the pinned story.
 
 ## How the forms and WhatsApp work
 
@@ -113,7 +105,7 @@ Files in `public/` that the new site no longer uses, and that can be deleted:
 - **States:** sending (spinner, button disabled), sent (thank-you panel with "Continue on WhatsApp"), error (network failure or 10 s timeout, with a "send it on WhatsApp instead" link).
 - `no-cors` means the browser can't read the script's reply, so a request that reaches Google counts as sent.
 - **Recipient:** every enquiry must reach **sales@marcomgrowth.com**. The address is set inside the Apps Script, not in this repo.
-- **Prefill:** pricing cards, the price finder and the street sign can fill the form through `pickService()` and the `biz` event in `hooks.js`.
+- **Prefill:** pricing cards and the plan picker can fill the form through `pickService()` and the `biz` event in `hooks.js`.
 
 **WhatsApp:** +1 (214) 896-4237 (`SITE.whatsapp`).
 - Every button uses `waHello(noun)`, for example "Hi Marcom Growth, I want a website for my locksmith business."
@@ -124,7 +116,7 @@ Files in `public/` that the new site no longer uses, and that can be deleted:
 
 **Analytics:** set `VITE_GA4`, `VITE_GOOGLE_ADS` + `VITE_GOOGLE_ADS_LABEL`, `VITE_META_PIXEL`, `VITE_TIKTOK` in `.env`. The site then records:
 - `generate_lead`, plus a Google Ads conversion, Meta `Lead` and TikTok `SubmitForm`
-- `contact_click` (call/WhatsApp), `plan_chosen`, `name_on_street`
+- `contact_click` (call/WhatsApp), `plan_chosen` (`name_on_street` came from the old street and is no longer sent)
 
 ## Run, build and deploy
 
@@ -139,18 +131,17 @@ npm run preview        # serve dist/ locally
 
 **Adding an industry page:** add an entry to `TRADES` in `src/data.jsx`. The build creates the page and adds it to the sitemap, the industries grid and the footer.
 
-## Quality bar (checked for this version)
+## Quality bar
 
-**Lighthouse** (median of 3 runs, local build):
+**Lighthouse** (median of 3 runs, local build, measured on the globe version before the last design tweaks):
 
 | | Performance | Accessibility | Best practices | SEO |
 | --- | --- | --- | --- | --- |
-| Mobile | 92 | 100 | 100 | 100 |
-| Desktop | 100 | 100 | 100 | 100 |
+| Mobile | ~69 | 100 | 100 | 100 |
+| Desktop | ~99 | 100 | 100 | 100 |
 
-- No sideways scrolling at 360, 390, 820 or 1440 px wide.
-- Layout shift: 0.
-- JavaScript: about 76 KB (about 28 KB gzipped), plus the smooth-scroll chunk (about 6.5 KB gzipped) loaded after the page. CSS is inlined; the homepage HTML is about 17 KB gzipped.
+- Mobile performance is below the 90 target, mainly from three.js work on a throttled phone (TBT 1.4–2.2 s). The earlier street version measured 63 on the same machine. Ideas: start the globe later on phones, or use a lighter canvas globe there.
+- No sideways scrolling at 375 or 1440 px wide. Layout shift: 0.
 
 ## Instructions for Future AI Modifications
 
@@ -164,6 +155,6 @@ npm run preview        # serve dist/ locally
   - Images in WebP with `width`/`height` set; `loading="lazy"` below the fold.
   - No new render-blocking resources, and no large libraries for small effects.
   - Don't preload large images in the hero, and don't add anything that makes the browser scroll on load (it stops Chrome measuring the largest paint).
-  - Never put `backdrop-filter` over the moving street canvas.
+  - Never put `backdrop-filter` over the moving globe canvas.
 - **Content lives in `src/data.jsx`.** Never invent testimonials, numbers, guarantees or offers. Keep prices in USD and in sync with the real offer.
 - **Update this file and `DESIGN_SYSTEM.md` whenever the design, structure, forms or deploy process change.**

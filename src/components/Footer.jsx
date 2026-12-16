@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { SERVICE_OPTIONS, SITE, TRADES, waHello } from '../data.jsx';
 import { bus, useLeadForm } from '../hooks.js';
-import { Facebook, Instagram, Mail, Phone, WhatsApp } from '../icons.jsx';
+import { Facebook, Instagram, Mail, Phone, WhatsAppLogo } from '../icons.jsx';
 import { Split } from './Split.jsx';
 
 /** The Marcom chevron as a small 3D object: stacked layers give it depth, scroll turns it. */
@@ -13,32 +13,11 @@ function Mark3D() {
   );
 }
 
-export function Social({ trade }) {
-  const tiles = [
-    ['wa', waHello(trade?.noun), <WhatsApp key="i" />, 'WhatsApp', SITE.whatsappLabel],
-    ['ig', SITE.instagram, <Instagram key="i" />, 'Instagram', SITE.instagramLabel],
-    ['fb', SITE.facebook, <Facebook key="i" />, 'Facebook', 'Marcom Growth'],
-  ];
-  return (
-    <section className="sec social">
-      <div className="wrap">
-        <div className="head rv"><p className="eyebrow">Talk to us</p><h2><Split>Come say hi</Split></h2>
-          <p>Ask a question, send your logo or just tell us your business name.</p></div>
-        <div className="tiles">
-          {tiles.map(([k, href, icon, h, sub]) => (
-            <a key={k} className={'tile tilt tile-' + k + ' rv'} href={href} target="_blank" rel="noopener">{icon}<b>{h}</b><span>{sub}</span></a>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function Contact({ trade }) {
   const { status, error, wa, onSubmit, reset } = useLeadForm('Contact', trade?.key);
   const form = useRef(null);
   useEffect(() => {
-    // other parts of the page (pricing, finder, street sign) can pre-fill the form
+    // other parts of the page (pricing, finder) can pre-fill the form
     const svc = (e) => {
       const f = form.current; if (!f) return;
       if (e.detail.service) f.service.value = e.detail.service;
@@ -50,16 +29,16 @@ export function Contact({ trade }) {
   }, []);
   const sending = status === 'sending';
   return (
-    <section className="contact" id="contact">
+    <section className="contact drift" id="contact" data-s3d="">
       <div className="wrap contact-grid">
         <div className="contact-intro rv">
           <Mark3D />
           <p className="eyebrow">Free quote</p>
-          <h2><Split>Claim your spot</Split></h2>
+          <h2><Split>Put your business on the map</Split></h2>
           <p>Tell us about your business. We reply by WhatsApp, phone or email, whichever you prefer.</p>
           <ul className="lines">
             <li><a href={'tel:' + SITE.phone}><Phone />{SITE.phoneLabel}</a></li>
-            <li><a href={waHello(trade?.noun)} target="_blank" rel="noopener"><WhatsApp />WhatsApp {SITE.whatsappLabel}</a></li>
+            <li><a href={waHello(trade?.noun)} target="_blank" rel="noopener"><WhatsAppLogo />WhatsApp {SITE.whatsappLabel}</a></li>
             <li><a href={'mailto:' + SITE.email}><Mail />{SITE.email}</a></li>
           </ul>
         </div>
@@ -111,6 +90,13 @@ export function Footer() {
         <div>
           <img src="/logo.png" alt="Marcom Growth" width="160" height="35" loading="lazy" />
           <p>Websites, online stores, SEO and AI automation for service businesses across the US, Canada, the UK and Australia.</p>
+          <div className="socials">
+            <a href={waHello()} target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><WhatsAppLogo /></a>
+            <a href={SITE.instagram} target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><Instagram dot={false} /></a>
+            <a href={SITE.facebook} target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><Facebook /></a>
+            <a href={'mailto:' + SITE.email} aria-label="Email" title="Email"><Mail /></a>
+            <a href={'tel:' + SITE.phone} aria-label="Call" title="Call"><Phone /></a>
+          </div>
         </div>
         <nav aria-label="Industries">
           <h3>Industries</h3>
@@ -120,8 +106,7 @@ export function Footer() {
           <h3>Contact</h3>
           <a href={'tel:' + SITE.phone}>{SITE.phoneLabel}</a>
           <a href={'mailto:' + SITE.email}>{SITE.email}</a>
-          <a href={SITE.instagram} target="_blank" rel="noopener">Instagram</a>
-          <a href={SITE.facebook} target="_blank" rel="noopener">Facebook</a>
+          <a href={waHello()} target="_blank" rel="noopener">WhatsApp {SITE.whatsappLabel}</a>
           <a href="/privacy.html">Privacy policy</a>
         </div>
       </div>

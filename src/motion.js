@@ -15,7 +15,7 @@ export const smooth = {
 
 /**
  * Smooth, weighted wheel scrolling (the page glides to a stop instead of jumping).
- * Uses Lenis, which keeps the browser's native scroll, so the sticky street hero,
+ * Uses Lenis, which keeps the browser's native scroll, so the sticky globe story,
  * scroll events and IntersectionObservers keep working. Loaded after the page's `load`
  * event so it never competes with the first paint. Touch screens keep native scrolling.
  */

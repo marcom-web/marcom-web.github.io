@@ -1,4 +1,4 @@
-import { SERVICES, TRADES, waHello } from '../data.jsx';
+import { SERVICES, waHello } from '../data.jsx';
 import { pickService, pickTab } from '../hooks.js';
 import { ArrowUpRight } from '../icons.jsx';
 import { Split } from './Split.jsx';
@@ -10,28 +10,66 @@ export function Marquee() {
   return <div className="mq" aria-hidden="true"><div>{row(0)}{row(1)}</div></div>;
 }
 
+// Small illustrations for each service tile (pure HTML/CSS, animated when the tile scrolls in).
+const SHOTS = ['nycbus', 'festive', 'elcandado'];
+const VISUAL = {
+  web: () => (
+    <div className="bv-web" aria-hidden="true">
+      <div className="bv-bar"><i /><i /><i /></div>
+      <div className="bv-screens">{SHOTS.map((k, i) => <img key={k} src={`/${k}-640.webp`} alt="" width="640" height="400" loading="lazy" decoding="async" style={{ '--k': i }} />)}</div>
+    </div>
+  ),
+  seo: () => (
+    <div className="bv-seo" aria-hidden="true">
+      <div className="bv-search">Searching nearby…</div>
+      <div className="bv-res me"><b /><span>Your business</span></div>
+      <div className="bv-res"><i /><i /></div>
+      <div className="bv-res"><i /><i /></div>
+    </div>
+  ),
+  ai: () => (
+    <div className="bv-ai" aria-hidden="true">
+      <p className="sys">Missed call</p>
+      <p className="out">Sorry we missed you! Want to book a time?</p>
+      <p className="in">Yes please, tomorrow morning?</p>
+      <p className="out">Done. See you at 10am ✓</p>
+    </div>
+  ),
+  br: () => (
+    <div className="bv-br" aria-hidden="true">
+      <img src="/mark.webp" alt="" width="650" height="420" loading="lazy" decoding="async" />
+      <div><span style={{ background: '#FF493B' }} /><span style={{ background: '#FF795B' }} /><span style={{ background: '#0B1117' }} /><span style={{ background: '#FBFAFA' }} /></div>
+      <b>Aa</b>
+    </div>
+  ),
+};
+const KEYS = ['web', 'seo', 'ai', 'br'];
+
 export function Services() {
   return (
-    <section className="sec" id="services">
+    <section className="sec svc-sec" id="what-we-do">
       <div className="wrap">
-        <div className="head rv">
-          <p className="eyebrow">What we do</p>
-          <h2><Split>Everything a local business needs to get found and booked</Split></h2>
+        <div className="head head-row rv">
+          <div>
+            <p className="eyebrow">What we do</p>
+            <h2><Split>Everything to get found and booked</Split></h2>
+          </div>
+          <a className="btn btn-secondary" href="#pricing">See all prices</a>
         </div>
-        <div className="svc">
-          {SERVICES.map((s, i) => (
-            <article className="svc-row rv" key={s.h}>
-              <div className="svc-img" data-s3d="">
-                <img src={`/${s.img}.webp`} alt={s.alt} width="1100" height="900" loading={i ? 'lazy' : undefined} decoding="async" />
-              </div>
-              <div className="svc-txt">
-                <h3>{s.h}</h3>
-                <p>{s.p}</p>
-                <a className="btn btn-secondary" href={s.href}
-                  onClick={() => (s.tab ? pickTab(s.tab) : pickService(s.pick))}>{s.cta}</a>
-              </div>
-            </article>
-          ))}
+        <div className="bento">
+          {SERVICES.map((s, i) => {
+            const V = VISUAL[KEYS[i]];
+            return (
+              <article className={'bt bt-' + KEYS[i] + ' tilt rv'} key={s.h}>
+                <V />
+                <div className="bt-txt">
+                  <h3>{s.h}</h3>
+                  <p>{s.p}</p>
+                  <a className="bt-link" href={s.href} onClick={() => (s.tab ? pickTab(s.tab) : pickService(s.pick))}>{s.cta} <ArrowUpRight /></a>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -62,23 +100,3 @@ export function Niche({ trade }) {
   );
 }
 
-export function Industries({ current }) {
-  return (
-    <section className="sec inds">
-      <div className="wrap">
-        <div className="head rv">
-          <p className="eyebrow">Industries</p>
-          <h2><Split>{current ? 'We also build for' : 'Built for businesses like yours'}</Split></h2>
-          <p>Every site is planned around how your customers actually buy.</p>
-        </div>
-        <div className="ind-grid">
-          {Object.entries(TRADES).map(([k, t]) => (
-            <a key={k} className={'ind tilt rv' +(k === current ? ' on' : '')} href={`/${k}.html`} aria-current={k === current ? 'page' : undefined}>
-              <b>{t.label}</b><span>{t.title} <ArrowUpRight /></span>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}

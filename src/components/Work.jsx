@@ -3,18 +3,7 @@ import { createPortal } from 'react-dom';
 import { CATS, WORK } from '../data.jsx';
 import { ArrowUpRight } from '../icons.jsx';
 import { smooth } from '../motion.js';
-import { Split } from './Split.jsx';
-
-/** A website screenshot in a simple browser frame. */
-export function Shot({ img, alt, sizes, lazy = true }) {
-  return (
-    <div className="shot">
-      <div className="shot-bar" aria-hidden="true"><i /><i /><i /></div>
-      <img src={`/${img}.webp`} srcSet={`/${img}-640.webp 640w, /${img}.webp 960w`} sizes={sizes}
-        width="960" height="600" alt={alt} loading={lazy ? 'lazy' : undefined} decoding="async" />
-    </div>
-  );
-}
+import { bus } from '../hooks.js';
 
 /**
  * Horizontal slider built on native scroll-snap: swipes like a native list on phones,
@@ -74,49 +63,19 @@ export function Slider({ label, children, className = '', resetKey }) {
 const FILTERS = [['all', 'All work', WORK.length], ...Object.entries(CATS).map(([k, c]) => [k, c.label, WORK.filter((w) => w.n === k).length])];
 const SIZES = '(max-width:640px) 82vw, (max-width:1080px) 44vw, 380px';
 
-export function Work({ focus }) {
-  const [f, setF] = useState(focus && focus !== 'all' ? focus : 'all');
+/** One popup for the whole page: any card calls openProject(i) and this shows WORK[i]. */
+export function ProjectHost() {
   const [sel, setSel] = useState(null);
-  const cards = useRef([]);
-  const list = WORK.map((w, i) => [w, i]).filter(([w]) => f === 'all' || w.n === f);
-  // a normal click opens the details popup; ctrl/cmd/middle-click still open the site in a new tab
-  const openDetails = (e, i) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    setSel(i);
-  };
-  return (
-    <section className="sec work" id="work">
-      <div className="wrap">
-        <div className="head rv">
-          <p className="eyebrow">Our work</p>
-          <h2><Split>{`${WORK.length} live websites for real businesses`}</Split></h2>
-          <p>Every shop on the street, and plenty more. Pick your industry and see what we built for businesses like yours.</p>
-        </div>
-        <div className="chips" role="group" aria-label="Filter by industry">
-          {FILTERS.map(([k, label, n]) => (
-            <button key={k} type="button" className="chip" aria-pressed={f === k} onClick={() => setF(k)}>{label}<sup>{n}</sup></button>
-          ))}
-        </div>
-        <Slider label="Client websites" className="work-slider" resetKey={f}>
-          {list.map(([w, i]) => (
-            <a key={w.url} ref={(el) => (cards.current[i] = el)} className="wcard tilt" href={w.url} target="_blank" rel="noopener"
-              aria-haspopup="dialog" onClick={(e) => openDetails(e, i)} style={{ '--h': CATS[w.n].h }}>
-              <Shot img={w.img} alt={w.name + ' website'} sizes={SIZES} />
-              <div className="wcard-info">
-                <div><span className="tag">{CATS[w.n].label}</span><h3>{w.name}</h3><p>{w.loc}</p></div>
-                <span className="go" aria-hidden="true"><ArrowUpRight /></span>
-              </div>
-            </a>
-          ))}
-        </Slider>
-      </div>
-      <ProjectModal index={sel} onClose={() => { cards.current[sel]?.focus({ preventScroll: true }); setSel(null); }} />
-    </section>
-  );
+  const from = useRef(null);
+  useEffect(() => {
+    const on = (e) => { from.current = document.activeElement; setSel(e.detail); };
+    bus.addEventListener('project', on);
+    return () => bus.removeEventListener('project', on);
+  }, []);
+  return <ProjectModal index={sel} onClose={() => { from.current?.focus?.({ preventScroll: true }); setSel(null); }} />;
 }
 
-/** Details popup for one portfolio project, with a "Visit the website" button. */
+/** Details popup for one portfolio project: big preview, description, and a "Visit the website" button. */
 function ProjectModal({ index, onClose }) {
   const show = index !== null;
   const [mounted, setMounted] = useState(false);
@@ -155,7 +114,12 @@ function ProjectModal({ index, onClose }) {
       onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal-card" data-lenis-prevent="" ref={card} style={{ '--h': cat.h }}>
         <button className="x" type="button" aria-label="Close" onClick={onClose}>&times;</button>
-        <div className="modal-shot">{show && <Shot img={w.img} alt={w.name + ' website'} sizes="(max-width:820px) 90vw, 520px" lazy={false} />}</div>
+        <div className="modal-shot">
+          <div className="pv">
+            <div className="pv-bar" aria-hidden="true"><i /><i /><i /><span>{domain}</span></div>
+            {show && <img src={`/${w.img}.webp`} width="960" height="600" alt={w.name + ' website'} decoding="async" />}
+          </div>
+        </div>
         <div className="modal-body">
           <div className="tags"><span className="tag">{cat.label}</span><span className="tag tag-plain">{w.kind}</span></div>
           <h3 id="pmTitle">{w.name}</h3>

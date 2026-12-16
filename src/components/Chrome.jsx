@@ -2,17 +2,27 @@
 import { useEffect, useState } from 'react';
 import { SITE, waHello } from '../data.jsx';
 import { hasPixels, startPixels } from '../hooks.js';
-import { WhatsApp } from '../icons.jsx';
+import { WhatsAppLogo } from '../icons.jsx';
 
-const NAV = [['#services', 'Services'], ['#work', 'Our work'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']];
+// Labels match each section's own name, in page order.
+const NAV = [['#work', 'Our work'], ['#what-we-do', 'What we do'], ['#pricing', 'Pricing'], ['#how-it-works', 'How it works'], ['#faq', 'FAQ']];
 
 export function Header({ home }) {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
+  const [active, setActive] = useState('');
   useEffect(() => {
-    // the header turns solid once the street hero has scrolled past
-    const street = document.querySelector('.street');
-    const on = () => setSolid(street ? street.getBoundingClientRect().bottom < 90 : scrollY > 8);
+    // the header turns solid once the globe story has scrolled past
+    const story = document.querySelector('.story');
+    const targets = NAV.map(([h]) => document.querySelector(h)).filter(Boolean);
+    const on = () => {
+      setSolid(story ? story.getBoundingClientRect().bottom < 90 : scrollY > 8);
+      // highlight the section being read: the last one whose top has passed 40% of the screen
+      let cur = '';
+      for (const t of targets) if (t.getBoundingClientRect().top < innerHeight * 0.4) cur = '#' + t.id;
+      if (cur === '#how-it-works' || cur === '#faq' || cur === '#pricing') { const c = document.querySelector('#contact'); if (c && c.getBoundingClientRect().top < innerHeight * 0.4) cur = ''; }
+      setActive(cur);
+    };
     on();
     addEventListener('scroll', on, { passive: true });
     return () => removeEventListener('scroll', on);
@@ -31,7 +41,7 @@ export function Header({ home }) {
           <img src="/logo.png" alt="Marcom Growth" width="160" height="35" />
         </a>
         <nav id="nav" aria-label="Main" onClick={() => setOpen(false)}>
-          {NAV.map(([h, l]) => <a key={h} href={pre + h}>{l}</a>)}
+          {NAV.map(([h, l]) => <a key={h} href={pre + h} className={active === h ? 'on' : undefined} aria-current={active === h ? 'location' : undefined}>{l}</a>)}
           <a className="btn nav-cta" href={pre + '#contact'}>Get a free quote</a>
         </nav>
         <a className="btn btn-sm hdr-cta" href={pre + '#contact'}>Get a free quote</a>
@@ -46,7 +56,7 @@ export function Header({ home }) {
 export function FloatingContact({ trade }) {
   return (
     <>
-      <a className="wa-float" href={waHello(trade?.noun)} target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><WhatsApp /></a>
+      <a className="wa-float" href={waHello(trade?.noun)} target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><WhatsAppLogo /></a>
       <nav className="quick" aria-label="Quick contact">
         <a href={'tel:' + SITE.phone}>Call</a>
         <a href={waHello(trade?.noun)} target="_blank" rel="noopener">WhatsApp</a>

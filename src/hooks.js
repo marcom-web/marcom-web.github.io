@@ -136,8 +136,10 @@ export function useReveal() {
       return undefined;
     }
     document.documentElement.classList.add('rv-on');
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    // elements that come into view together appear one after another (--rd = stagger delay)
+    const io = new IntersectionObserver((es) => es.filter((e) => e.isIntersecting).forEach((e, i) => {
+      e.target.style.setProperty('--rd', Math.min(i, 6) * 90 + 'ms');
+      e.target.classList.add('in'); io.unobserve(e.target);
     }), { rootMargin: '0px 0px -8% 0px' });
     document.querySelectorAll('.rv').forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -158,5 +160,6 @@ export function useContactClicks() {
 
 /** Lets any button pre-select a pricing tab or a form service (shared across components). */
 export const bus = new EventTarget();
+export const openProject = (i) => bus.dispatchEvent(new CustomEvent('project', { detail: i }));
 export const pickTab = (k) => bus.dispatchEvent(new CustomEvent('tab', { detail: k }));
 export const pickService = (service, msg) => bus.dispatchEvent(new CustomEvent('service', { detail: { service, msg } }));

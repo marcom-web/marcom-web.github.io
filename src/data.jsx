@@ -83,29 +83,32 @@ export const TRADES = {
     goal: 'web', size: 'small', work: 'all' },
 };
 
-// ---------- the 3D street ----------
-// shops in the order the camera passes them; u = scroll progress (0-1) where each sits in front of the camera
-export const STREET = [
-  ['Beyond Vision Design', 'https://beyondvisiondesign.com.au', 'Beyond Vision', 0.021],
-  ['Festive Events by Natalya', 'https://festiveeventsbynatalya.com', 'Festive Events', 0.175],
-  ['NYC Ultimate Party Bus', 'https://nycultimatepartybus.com', 'Party Bus', 0.33],
-  ['Handy Home Heroes', 'https://handyhomeheroes.services', 'Home Heroes', 0.484],
-  ['Al-Quraysh Supermarket', 'https://alqurayshsupermarket.com', 'Al-Quraysh', 0.639],
-  ['Luxury Balloon Decor', 'https://luxuryballoondecor.ca', 'Balloon Decor', 0.793],
-];
+// ---------- the globe hero ----------
+// Marcom HQ and where each client is, for the arcs, pins and cards on the globe.
+// [lat, lon, short tag shown on the map (empty = pin only), country]. Clients with no city are left off.
+export const HOME = { lat: 29.58, lon: -95.76, label: "Marcom · Richmond, TX" };
+const GEO = {
+  nycbus: [40.71, -74.0, "New York", "US"], festive: [40.8, -74.48, "New Jersey", "US"], yourhomesoclean: [40.3, -74.73, "", "US"],
+  meraki: [39.37, -76.97, "Maryland", "US"], hdhomecare: [44.57, -68.8, "Maine", "US"], pauls: [26.24, -80.12, "Pompano Beach", "US"],
+  clearo: [40.16, -83.08, "Columbus area, OH", "US"], madmax: [39.96, -83.0, "", "US"], hallow: [41.51, -87.97, "Chicago area, IL", "US"],
+  mcneese: [34.73, -86.59, "Huntsville", "US"], kimwell: [32.75, -97.33, "Fort Worth", "US"], elcandado: [31.76, -106.49, "El Paso", "US"],
+  luxuryballoon: [49.28, -123.12, "Vancouver", "CA"], alquraysh: [52.57, -0.24, "Peterborough", "UK"],
+  handy: [-31.95, 115.86, "Perth", "AU"], perthproperty: [-31.95, 115.86, "", "AU"], scotty: [-27.47, 153.03, "Brisbane", "AU"],
+  beyond: [-33.87, 151.21, "Sydney", "AU"], dansfurry: [-27.56, 153.26, "", "AU"],
+};
 
 // ---------- services ----------
 export const SERVICES = [
-  { img: 's-w', alt: 'A client website glowing as a shop window', h: 'A window people stop at',
+  { img: 's-w', alt: 'A client website glowing as a shop window', h: 'Websites and online stores',
     p: 'Websites and online stores designed around your brand, fast on every phone, with a call or booking button always in reach.',
     cta: 'Website prices', href: '#pricing', tab: 'web' },
-  { img: 's-seo', alt: 'A map pin above a shop in the city', h: 'The shop they find first',
+  { img: 's-seo', alt: 'A map pin above a shop in the city', h: 'Found first on Google',
     p: 'SEO that puts you on the map when someone nearby searches for what you do, with a report every month.',
     cta: 'SEO prices', href: '#pricing', tab: 'seo' },
-  { img: 's-ai', alt: 'A neon open 24/7 sign on brick', h: 'Open while you sleep',
+  { img: 's-ai', alt: 'A neon open 24/7 sign on brick', h: 'An AI assistant that never sleeps',
     p: 'An AI assistant that answers messages, replies to missed calls and books customers in, day and night.',
     cta: 'Ask about AI', href: '#contact', pick: 'AI automation' },
-  { img: 's-br', alt: 'Branded bag, cup and cards', h: 'A name they remember',
+  { img: 's-br', alt: 'Branded bag, cup and cards', h: 'A brand people remember',
     p: 'Logo, cards, packaging and social posts that look like one business, everywhere people meet you.',
     cta: 'Design my brand', href: '#contact', pick: 'Graphic design' },
 ];
@@ -173,7 +176,18 @@ export const WORK = [
   ['pro', 'https://weuno.com', 'weuno', 'WeUno', 'Software & AI development · United Kingdom'],
   ['stores', 'https://alqurayshsupermarket.com', 'alquraysh', 'Al-Quraysh Supermarket', 'Peterborough, UK'],
   ['stores', 'https://powerplusherbal.com', 'powerplus', 'Power Plus Herbal', 'Herbal wellness store'],
-].map(([n, url, img, name, loc]) => ({ n, url, img, name, loc, ...ABOUT[img] }));
+].map(([n, url, img, name, loc]) => ({ n, url, img, name, loc, ...ABOUT[img], geo: GEO[img] || null }));
+
+/** Clients with a city on the map; US ones in the order their pins drop. */
+export const MAPPED = WORK.filter((w) => w.geo);
+export const US = ["nycbus", "festive", "yourhomesoclean", "meraki", "hdhomecare", "pauls", "clearo", "madmax", "hallow", "mcneese", "kimwell", "elcandado"]
+  .map((k) => WORK.find((w) => w.img === k));
+/** Every other client (Canada, the UK, Australia and online), shown in the row under the globe. */
+/** The globe grid shows the first 8 US clients; this row under it shows everyone else. */
+export const GRID = 8;
+export const ABROAD = [...US.slice(GRID), ...WORK.filter((w) => !US.includes(w))];
+/** Short city for a card, e.g. "New York, USA" -> "New York". */
+export const city = (w) => w.loc.replace(/, (USA|Ohio|Florida|Maine|New Jersey|Maryland|Texas|Alabama|Illinois)$/, (m, st) => ({ USA: "", Ohio: ", OH", Florida: ", FL", Maine: ", ME", "New Jersey": ", NJ", Maryland: ", MD", Texas: ", TX", Alabama: ", AL", Illinois: ", IL" })[st]);
 
 // ---------- pricing ----------
 // plan: [name, sale price, regular price, tagline, features]
@@ -213,7 +227,7 @@ export const STEPS = [
 ];
 
 export const FAQ = [
-  ['Are those real websites on the street?', 'Yes. Each shop window shows the website of a real Marcom Growth client. Tap the button as you pass to visit it.'],
+  ['Are those real clients on the globe?', 'Yes. Every pin is a real Marcom Growth client, and every card shows the website we built for them. Tap any card to visit the live site.'],
   ['How long does a website take?', 'It depends on the size of the site. We agree on a clear timeline before we start, and you see progress at every step.'],
   ['Can I ask for changes?', 'Yes. Revisions are a set step in our process, and we shape the design with your feedback before we build.'],
   ['Will it work on phones?', 'Yes. Every site is built mobile-first and tested on phones, tablets and desktops before launch.'],
