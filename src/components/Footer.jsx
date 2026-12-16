@@ -59,7 +59,7 @@ export function Contact({ trade }) {
                 <label>Your name<input name="name" autoComplete="name" required aria-invalid={error.includes('name') || undefined} /></label>
                 <label>Business name<input name="biz" autoComplete="organization" placeholder={trade ? `Your ${trade.noun}` : undefined} /></label>
                 <label>Phone or WhatsApp<input name="phone" type="tel" autoComplete="tel" inputMode="tel" aria-invalid={error.includes('phone') || undefined} /></label>
-                <label>Email <small>(or just phone)</small><input name="email" type="email" autoComplete="email" aria-invalid={error.includes('email') || undefined} /></label>
+                <label>Email<input name="email" type="email" autoComplete="email" required aria-invalid={error.includes('email') || undefined} /></label>
                 <label className="full">I need
                   <select name="service" defaultValue={trade?.goal === 'ecom' ? 'Online store' : trade?.goal === 'seo' ? 'SEO' : 'Website'}>
                     {SERVICE_OPTIONS.map((o) => <option key={o}>{o}</option>)}

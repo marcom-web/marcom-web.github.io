@@ -101,7 +101,7 @@ Files in `public/` that the site no longer uses, and that can be deleted (check 
 **Contact form** (`Contact` in `Footer.jsx`, logic in `useLeadForm` in `hooks.js`):
 
 - **Fields:** name, business name, phone, email, service, message, plus a hidden honeypot field `_hp`.
-- **Validation:** name is required, plus a **phone or an email**. Email format is checked, phone needs at least 7 digits, and the message is capped at 1,500 characters.
+- **Validation:** name and **email** are required; phone is optional. Email format is checked, phone needs at least 7 digits, and the message is capped at 1,500 characters.
 - **Spam protection:** if the honeypot is filled, or the form is sent less than 2.5 s after the page loaded, the visitor sees "sent" but nothing is sent.
 - **Sending:** a `POST` (`mode: 'no-cors'`, URL-encoded) to the Google Apps Script web app in `SITE.leadsUrl` (`src/data.jsx`). You can override it with `VITE_LEADS_URL` in `.env`.
 - **Fields sent**, the same as every earlier version of the site:

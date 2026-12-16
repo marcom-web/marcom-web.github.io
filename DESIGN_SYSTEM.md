@@ -181,7 +181,7 @@ All use `--ease: cubic-bezier(.2,.7,.2,1)` unless noted, and are switched off un
 - **One clear action per screen.** Primary = start a quote. Secondary = WhatsApp or see prices.
 - **Write like the customer talks.** Short sentences, sentence-case headings, no hype. Numbers and prices must be real.
 - **Touch targets** at least 44×44px; inputs 52px tall with 16px text.
-- **Forms** ask for the minimum (name plus phone or email). Success always offers WhatsApp.
+- **Forms** ask for the minimum: name and email are required, phone is optional. Success always offers WhatsApp.
 - **Accessibility:** visible keyboard focus, skip link, landmarks, `aria-pressed` chips, tab pattern on pricing tabs, `aria-live` on the picker result and form messages, `aria-current` on the active nav link, a focus-trapped popup (Esc and click outside close it).
 - **Motion** supports the story and never blocks reading.
 - **Speed** is part of the design: no layout shift, hero text paints first, three.js and images load after.

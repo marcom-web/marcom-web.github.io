@@ -71,7 +71,7 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 /** Check the fields; returns an error message or ''. */
 export function validateLead(d) {
   if (!d.name) return 'Please add your name so we know who to reply to.';
-  if (!d.phone && !d.email) return 'Please add a phone number or an email so we can reply.';
+  if (!d.email) return 'Please add your email so we can reply.';
   if (d.email && !EMAIL.test(d.email)) return 'That email doesn’t look right. It should look like name@company.com.';
   if (d.phone && d.phone.replace(/\D/g, '').length < 7) return 'That phone number looks too short.';
   if (d.msg.length > 1500) return 'Please keep the message under 1,500 characters.';
