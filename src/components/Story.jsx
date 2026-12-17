@@ -90,7 +90,7 @@ export function GlobeHero({ trade }) {
             </a>
           ))}
         </div>
-        <div className="sg-prog" aria-hidden="true"><i /><i /><i /><i /></div>
+        <div className="sg-prog" aria-hidden="true"><i /><i /><i /></div>
       </div>
       <span className="sg-anchor" id="work" aria-hidden="true" />
     </section>

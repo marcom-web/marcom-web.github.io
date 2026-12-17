@@ -133,7 +133,7 @@ Sizes `.btn-lg`, `.btn-sm`, `.btn-block`. Focus: 2px `--brand` ring with a 3px g
 | > 1080px | full layout; "More of our work" shows 5 cards |
 | ≤ 1080px | sliders show fewer cards (3 in "More of our work") |
 | ≤ 860px | hamburger menu; bento 2 columns; vertical timeline; stacked FAQ and contact; popup stacks; WhatsApp circle replaced by the Call / WhatsApp / Free quote bar |
-| ≤ 700px | globe story phone layout: 380vh, city list hidden, cards 2×4 |
+| ≤ 700px | globe story phone layout: 340vh, city list hidden, cards 2×4 |
 | ≤ 640px | bento 1 column; "More of our work" 2 cards plus a peek; full-width hero buttons |
 | ≥ 1600px | content width 1320px |
 
