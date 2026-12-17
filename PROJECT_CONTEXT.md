@@ -20,7 +20,7 @@ The homepage opens with a scroll story on a 3D dot globe, in the Marcom brand (d
 ## Features
 
 - **Globe scroll story** (`Story.jsx` + `src/globe/story.js`). One pinned section, 380vh tall (340vh on phones):
-  1. Hero: headline, CTAs and trust list over a close-up of the US globe, with Richmond, TX glowing under the text. The map drifts gently; the camera eases in as the headline fades. (There is no whole-globe view or zoom any more.)
+  1. Hero: headline, CTAs and trust list, with the centered globe rising from the bottom (its top half showing) and arcs flowing into Texas. As the headline fades the globe rises, still centered and the same size, and turns the US toward the viewer. There is no zoom.
   2. Pins drop on the cities of 12 US clients while a list counts them.
   3. The first 8 pins grow into cards with that client's website, settling into a 4×2 grid ("Our work"). `#work` lands here.
 - **More of our work** (`Abroad.jsx`): a slider with the other 15 sites (4 US, plus Canada, the UK and Australia).
@@ -93,7 +93,7 @@ Files in `public/` that the site no longer uses, and that can be deleted (check 
 - **Globe.** ~15,000 land dots (scanline fill in `land.js`, ~36 ms), a rim glow shader and arcs with travelling light sprites.
 - **Pins, tags and cards are HTML**, placed by projecting 3D points to the screen, so they stay sharp and clickable. Card slots are computed under the `.sg-whead` heading: 4×2 on desktop, 2×4 on phones (`GRID = 8` in `data.jsx`).
 - **Pausing.** Rendering runs only while the section is on screen. Card images load from `data-src` once the cards start.
-- **Fallbacks.** No WebGL → the CSS stand-in stays (a soft dot field with a red glow at Richmond, aligned with the real pin so the 3D globe cross-fades in without a jump). Reduced motion → the `.still` hero without the pinned story.
+- **Fallbacks.** No WebGL → the CSS poster globe stays. Reduced motion → the `.still` hero without the pinned story.
 
 ## How the forms and WhatsApp work
 
