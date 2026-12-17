@@ -1,8 +1,9 @@
 // The globe scroll story (loaded lazily, after the page's `load` event, so three.js never delays first paint).
-// One centered globe, its top half rising from the bottom of the screen (no zoom). Scroll share:
-//   0    – .12  the headline fades away
-//   .10  – .48  "Where we've built": US client pins drop one by one, each with an arc from Texas
-//   .52  – .90  every pin grows into a card with that client's website, settling into a grid
+// The stage numbers below are on the original timeline; pace() squeezes it so the hero and the zoom into
+// the US happen in one scroll, then the cities, then the cards. Scroll share of each part:
+//   0    – .18  hero fades while the globe turns and zooms into Richmond, TX and the US   (old 0 – .40)
+//   .18  – .48  US client pins drop one by one, each with an arc from Texas              (old .40 – .66)
+//   .48  – 1    every pin grows into a card with that client's website, settling into a grid (old .66 – 1)
 // Everything is driven by one number, the scroll progress through the pinned section.
 import {
   AdditiveBlending, BackSide, BufferGeometry, CanvasTexture, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
@@ -95,12 +96,14 @@ export function startStory(root, { still = false, light = false } = {}) {
     return { w, curve, mesh, lead, us: usIdx.has(w.img), k: usIdx.get(w.img) ?? -1, off: (i * 0.137) % 1 };
   });
 
-  // the one pose: the globe centered, its top half showing, turned so the US faces the viewer near the top
+  // two poses: hero (globe rising from the bottom) and the US close-up
   const qHero = new Quaternion().setFromEuler(new Euler(-0.12, 0.1, 0));
-  // cities pose: same globe, same size, turned so the US sits in the upper half, facing the viewer
-  const qUS = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -10 * Math.PI / 180)
-    .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -(-96 + 90) * Math.PI / 180));
-  const qDrift = new Quaternion(), yAxis = new Vector3(0, 1, 0);
+  const qUS = (() => {
+    const q1 = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -(-89 + 90) * Math.PI / 180);
+    const q2 = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 37.5 * Math.PI / 180);
+    return q2.multiply(q1);
+  })();
+  const qSpin = new Quaternion(), yAxis = new Vector3(0, 1, 0);
 
   // pins and map tags (HTML, so the text stays sharp)
   const MOBILE_TAGS = ['New York', 'Fort Worth', 'El Paso', 'Pompano Beach', 'Chicago area, IL'];
@@ -129,37 +132,39 @@ export function startStory(root, { still = false, light = false } = {}) {
   };
 
   let time = 0;
-  const draw = (p) => {
+  // new scroll progress -> original timeline (piecewise linear)
+  const pace = (x) => (x < 0.18 ? (x / 0.18) * 0.4 : x < 0.48 ? 0.4 + ((x - 0.18) / 0.3) * 0.26 : 0.66 + ((x - 0.48) / 0.52) * 0.34);
+  const draw = (pRaw) => {
+    const p = pace(pRaw);
     if (stage.clientWidth !== VW || stage.clientHeight !== VH) resize();
-    const hz = seg(p, 0.02, 0.12), cityT = (p - 0.14) / 0.32, t = seg(p, 0.52, 0.9);
-    // the globe's top sits just under the hero text, centered; it sways gently and settles as the cities arrive
+    const z = seg(p, 0.16, 0.4), cityT = (p - 0.42) / 0.22, t = seg(p, 0.68, 0.94);
+    // hero pose: the globe's top sits just under the hero text
     const half = 10 * Math.tan((cam.fov / 2) * Math.PI / 180), s0 = mobile ? 0.95 : 1.12;
     const topPx = Math.max(hero.offsetTop + hero.offsetHeight + (mobile ? 28 : 36), VH * 0.52);
     const y0 = (1 - (2 * topPx) / VH) * half - R * s0;
-    // as the headline leaves, the globe rises (still centered, same size) until its top half fills the screen,
-    // and turns the US toward the viewer
-    const rise = ease(seg(p, 0.04, 0.18));
-    qDrift.setFromAxisAngle(yAxis, still ? 0 : Math.sin(time * 0.12) * 0.1 * (1 - rise));
-    g.quaternion.copy(qHero).slerp(qUS, rise).multiply(qDrift);
-    g.position.set(0, lerp(y0, -half * (mobile ? 0.5 : 0.92), rise), 0); g.scale.setScalar(s0);
-    cam.position.set(0, 0, 10 - t * 0.4);
-    cam.lookAt(0, 0, 0); cam.clearViewOffset();
-    homeGlow.scale.setScalar(0.5 * (1 + (still ? 0 : 0.12 * Math.sin(time * 2.2))));
+    qSpin.setFromAxisAngle(yAxis, still ? 0 : Math.sin(time * 0.12) * 0.1 * (1 - z));
+    g.quaternion.copy(qHero).slerp(qUS, z).multiply(qSpin);
+    g.position.set(0, lerp(y0, 0, z), 0); g.scale.setScalar(lerp(s0, 1, z));
+    cam.position.set(0, 0, lerp(10, R + (mobile ? 3.6 : 3.05), z) - t * 0.4);
+    cam.lookAt(0, 0, 0);
+    if (z > 0 && !mobile) cam.setViewOffset(VW, VH, -VW * 0.13 * z, 0, VW, VH); else cam.clearViewOffset();
+    dotsMat.size = lerp(0.018, mobile ? 0.016 : 0.014, z); dotsMat.opacity = lerp(0.85, 0.7, z);
+    homeGlow.scale.setScalar(lerp(0.5, 0.16, z));
 
-    css(hero, 'opacity', 1 - hz);
-    css(hero, 'transform', `translateY(${-50 * seg(p, 0.02, 0.14)}px)`);
-    css(hero, 'visibility', p > 0.14 ? 'hidden' : 'visible');
-    if (hint) css(hint, 'opacity', 1 - seg(p, 0, 0.04));
+    css(hero, 'opacity', 1 - seg(p, 0.12, 0.24));
+    css(hero, 'transform', `translateY(${-60 * seg(p, 0.12, 0.28)}px)`);
+    css(hero, 'visibility', p > 0.26 ? 'hidden' : 'visible');
+    if (hint) css(hint, 'opacity', 1 - seg(p, 0.02, 0.08));
 
     arcs.forEach((a) => {
-      const shown = a.us ? 1 : 1 - seg(p, 0.06, 0.16);
+      const shown = z < 0.5 ? 1 : (a.us ? ease(cityT * US.length - a.k) : 0);
       a.mesh.material.opacity = 0.9 * shown * (1 - t);
       a.mesh.geometry.setDrawRange(0, Math.floor(a.mesh.geometry.index.count * shown));
       const lt = (time * 0.22 + a.off) % 1, lo = still ? 0 : Math.sin(Math.PI * lt) * shown * (1 - t);
-      a.lead.position.copy(a.curve.getPoint(1 - lt)); a.lead.material.opacity = lo; a.lead.visible = lo > 0.01; a.lead.scale.setScalar(0.11);
+      a.lead.position.copy(a.curve.getPoint(1 - lt)); a.lead.material.opacity = lo; a.lead.visible = lo > 0.01; a.lead.scale.setScalar(lerp(0.13, 0.045, z));
     });
 
-    const co = seg(p, 0.1, 0.18) * (1 - seg(p, 0.5, 0.58));
+    const co = seg(p, 0.38, 0.46) * (1 - seg(p, 0.66, 0.74));
     css(cities, 'opacity', co); css(cities, 'visibility', co > 0.01 ? 'visible' : 'hidden');
     rows.forEach((el, i) => { const on = cityT * US.length - i; css(el, 'opacity', on > 0 ? Math.min(1, 0.25 + on) : 0.25); el.classList.toggle('new', on > 0 && on < 1.5); });
 
@@ -168,7 +173,7 @@ export function startStory(root, { still = false, light = false } = {}) {
     g.updateMatrixWorld(true);
 
     // pins and tags, with tags nudged so they never overlap or leave the screen
-    const out = 1 - seg(p, 0.54, 0.62), pinOp = seg(p, 0.1, 0.16) * out;
+    const pinOp = seg(p, 0.38, 0.44) * (1 - seg(p, 0.7, 0.78));
     css(pinsEl, 'visibility', pinOp > 0.01 ? 'visible' : 'hidden');
     if (pinOp > 0.01) {
       const placed = [];
@@ -195,7 +200,7 @@ export function startStory(root, { still = false, light = false } = {}) {
     }
 
     // pins open into website cards
-    css(whead, 'opacity', seg(p, 0.66, 0.8)); css(whead, 'visibility', p > 0.65 ? 'visible' : 'hidden');
+    css(whead, 'opacity', seg(p, 0.8, 0.92)); css(whead, 'visibility', p > 0.79 ? 'visible' : 'hidden');
     if (t > 0 && !loaded) { loaded = true; cards.forEach((c) => { const im = c.querySelector('img'); im.src = im.dataset.src; }); }
     cards.forEach((el, i) => {
       const s = S[i], ti = ease((t - i * 0.025) / 0.7);
@@ -207,7 +212,7 @@ export function startStory(root, { still = false, light = false } = {}) {
       cssVar(el, '--shot', Math.max(0, h - s.meta) + 'px'); cssVar(el, '--ti', ti);
       el.tabIndex = ti > 0.98 ? 0 : -1; css(el, 'pointerEvents', ti > 0.98 ? 'auto' : 'none');
     });
-    dots.forEach((el, i) => el.classList.toggle('on', p >= [0, 0.12, 0.52][i]));
+    dots.forEach((el, i) => el.classList.toggle('on', p >= [0, 0.16, 0.4, 0.68][i]));
   };
 
   root.classList.add('live');
