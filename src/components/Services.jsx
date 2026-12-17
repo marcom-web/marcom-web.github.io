@@ -16,7 +16,7 @@ const VISUAL = {
   web: () => (
     <div className="bv-web" aria-hidden="true">
       <div className="bv-bar"><i /><i /><i /></div>
-      <div className="bv-screens">{SHOTS.map((k, i) => <img key={k} src={`/${k}-640.webp`} alt="" width="640" height="400" loading="lazy" decoding="async" style={{ '--k': i }} />)}</div>
+      <div className="bv-screens">{SHOTS.map((k, i) => <img key={k} src={`/images/work/${k}-640.webp`} alt="" width="640" height="400" loading="lazy" decoding="async" style={{ '--k': i }} />)}</div>
     </div>
   ),
   seo: () => (
@@ -37,7 +37,7 @@ const VISUAL = {
   ),
   br: () => (
     <div className="bv-br" aria-hidden="true">
-      <img src="/mark.webp" alt="" width="650" height="420" loading="lazy" decoding="async" />
+      <img src="/images/mark.webp" alt="" width="650" height="420" loading="lazy" decoding="async" />
       <div><span style={{ background: '#FF493B' }} /><span style={{ background: '#FF795B' }} /><span style={{ background: '#0B1117' }} /><span style={{ background: '#FBFAFA' }} /></div>
       <b>Aa</b>
     </div>

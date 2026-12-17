@@ -15,7 +15,7 @@ export function Abroad() {
         <Slider label="More client websites" className="abroad-slider rv">
           {ABROAD.map((w) => (
             <a key={w.url} className="acard tilt" href={w.url} onClick={(e) => { e.preventDefault(); openProject(WORK.indexOf(w)); }}>
-              <span className="acard-shot"><img src={`/${w.img}-640.webp`} alt={w.name + ' website'} width="640" height="400" loading="lazy" decoding="async" /></span>
+              <span className="acard-shot"><img src={`/images/work/${w.img}-640.webp`} alt={w.name + ' website'} width="640" height="400" loading="lazy" decoding="async" /></span>
               <span className="acard-info"><span><b>{w.name}</b><small>{w.loc}</small></span><span className="go" aria-hidden="true"><ArrowUpRight /></span></span>
             </a>
           ))}

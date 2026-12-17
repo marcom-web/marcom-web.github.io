@@ -62,18 +62,17 @@ src/
     Footer.jsx          Contact form (with the 3D brand mark), Footer
     Split.jsx           splits a section title into words for the 3D reveal
 scripts/prerender.mjs   writes index.html + one page per industry, inlines CSS, writes sitemap.xml, .br/.gz copies
+scripts/package-hostinger.mjs   makes hostinger/ and marcom-growth-hostinger.zip (npm run build:hostinger)
+deploy/hostinger/       .htaccess for Apache/LiteSpeed hosts and README.md (how to upload to a Hostinger subdomain)
 public/
-  fonts/montserrat.woff2, fonts/roboto.woff2   self-hosted variable fonts (latin, from @fontsource-variable)
-  <client>.webp / <client>-640.webp           portfolio screenshots
-  mark.webp, logo.png, og-image.jpg, favicons, privacy.html, brief.html, robots.txt
-.env.example            optional settings (copy to .env; .env is git-ignored)
+  fonts/                montserrat.woff2, roboto.woff2 (self-hosted variable fonts, latin, from @fontsource-variable)
+  images/               logo.png, mark.webp (brand mark), og-image.jpg (social preview)
+  images/work/          portfolio screenshots: <client>.webp (960 wide, popup) and <client>-640.webp (cards)
+  favicon.ico, favicon-64.png, apple-touch-icon.png, privacy.html, brief.html, robots.txt, sitemap.xml
+.env.example            optional settings (copy to .env; .env is git-ignored), incl. VITE_SITE_URL
 ```
 
-Files in `public/` that the site no longer uses, and that can be deleted (check `brief.html` and `privacy.html` first):
-- `street/` (the old street frames), `hd.webp`, `s-*.webp`
-- `hero3d.min.js`, `three.module.min.js`, `RoomEnvironment.js`, `mark-3d.webp`, `marcom-site-update.zip`
-- old fonts in `public/` root: `bricolage`, `figtree-*`, `manrope-*`, `sg-*`, `michroma`, and `fonts/sora`, `fonts/jakarta`
-- the `*.jpg` portfolio originals
+The unused leftovers (old street frames, old 3D files, old fonts, `*.jpg` originals, `s-*.webp`) were removed on 18 Dec; they are in git history before that.
 
 ## Tech stack
 
@@ -130,7 +129,12 @@ npm install            # Node 20+
 npm run dev            # local dev server (http://localhost:5173, ?trade=locksmith previews an industry page)
 npm run build          # dist/: 9 prerendered pages, inlined CSS, sitemap.xml, .br/.gz copies
 npm run preview        # serve dist/ locally
+npm run build:hostinger  # build, then hostinger/ + marcom-growth-hostinger.zip (see deploy/hostinger/README.md)
 ```
+
+**Site address:** `VITE_SITE_URL` in `.env` sets the address used in canonical links, the sitemap, robots.txt and social previews (default https://marcom-web.github.io/).
+
+**Hostinger:** `npm run build:hostinger`, then upload and extract the zip in the subdomain folder. Steps in `deploy/hostinger/README.md`.
 
 **Deploying:** push to `main`. GitHub Actions runs `npm ci && npm run build` and publishes `dist/` to Pages (Settings → Pages → Source: GitHub Actions).
 

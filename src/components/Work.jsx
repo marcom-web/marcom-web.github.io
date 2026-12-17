@@ -117,7 +117,7 @@ function ProjectModal({ index, onClose }) {
         <div className="modal-shot">
           <div className="pv">
             <div className="pv-bar" aria-hidden="true"><i /><i /><i /><span>{domain}</span></div>
-            {show && <img src={`/${w.img}.webp`} width="960" height="600" alt={w.name + ' website'} decoding="async" />}
+            {show && <img src={`/images/work/${w.img}.webp`} width="960" height="600" alt={w.name + ' website'} decoding="async" />}
           </div>
         </div>
         <div className="modal-body">

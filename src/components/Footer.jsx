@@ -88,7 +88,7 @@ export function Footer() {
     <footer className="ftr">
       <div className="wrap ftr-grid">
         <div>
-          <img src="/logo.png" alt="Marcom Growth" width="160" height="35" loading="lazy" />
+          <img src="/images/logo.png" alt="Marcom Growth" width="160" height="35" loading="lazy" />
           <p>Websites, online stores, SEO and AI automation for service businesses across the US, Canada, the UK and Australia.</p>
           <div className="socials">
             <a href={waHello()} target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><WhatsAppLogo /></a>

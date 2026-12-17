@@ -4,6 +4,7 @@ import App from './App.jsx';
 import { FAQ, SITE, TRADES } from './data.jsx';
 
 /** Every page the build writes: '' = index.html, otherwise <key>.html */
+export { SITE };
 export const PAGES = ['', ...Object.keys(TRADES)];
 
 export function render(tradeKey) {
@@ -22,7 +23,7 @@ export function head(tradeKey) {
     : 'Websites from $250, plus SEO, AI automation and branding for service businesses. 23 live client sites across the US, Canada, the UK and Australia.';
   const ld = [{
     '@context': 'https://schema.org', '@type': 'ProfessionalService', name: 'Marcom Growth', url: SITE.url,
-    logo: SITE.url + 'logo.png', image: SITE.url + 'og-image.jpg', telephone: '+1-281-805-2090', email: SITE.email,
+    logo: SITE.url + 'images/logo.png', image: SITE.url + 'images/og-image.jpg', telephone: '+1-281-805-2090', email: SITE.email,
     address: { '@type': 'PostalAddress', addressLocality: 'Richmond', addressRegion: 'TX', addressCountry: 'US' },
     areaServed: ['US', 'CA', 'GB', 'AU'], sameAs: [SITE.web, SITE.instagram, SITE.facebook], priceRange: 'From $250',
   }, {
@@ -41,12 +42,12 @@ export function head(tradeKey) {
     `<meta property="og:site_name" content="Marcom Growth">`,
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(desc)}">`,
-    `<meta property="og:image" content="${SITE.url}og-image.jpg">`,
+    `<meta property="og:image" content="${SITE.url}images/og-image.jpg">`,
     `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
-    `<meta name="twitter:image" content="${SITE.url}og-image.jpg">`,
+    `<meta name="twitter:image" content="${SITE.url}images/og-image.jpg">`,
     ...ld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`),
   ].join('\n');
 }

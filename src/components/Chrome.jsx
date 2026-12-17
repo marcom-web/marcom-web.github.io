@@ -41,7 +41,7 @@ export function Header({ home }) {
     <header className={'hdr' + (solid || open ? ' solid' : '') + (open ? ' open' : '')}>
       <div className="wrap bar">
         <a className="logo" href={home ? '#top' : '/'} aria-label="Marcom Growth home">
-          <img src="/logo.png" alt="Marcom Growth" width="160" height="35" />
+          <img src="/images/logo.png" alt="Marcom Growth" width="160" height="35" />
         </a>
         <nav id="nav" aria-label="Main" onClick={() => setOpen(false)}>
           {NAV.map(([h, l]) => <a key={h} href={pre + h} className={active === h ? 'on' : undefined} aria-current={active === h ? 'location' : undefined}>{l}</a>)}

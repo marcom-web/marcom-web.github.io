@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build:hostinger": "npm run build && node scripts/package-hostinger.mjs",
     "preview": "vite preview --port 4173"
   },
   "dependencies": {

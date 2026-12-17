@@ -85,7 +85,7 @@ export function GlobeHero({ trade }) {
           {US.map((w, i) => (
             <a key={w.img} className="sg-card" href={w.url} tabIndex={i < GRID ? 0 : -1} aria-hidden={i >= GRID || undefined}
               onClick={(e) => { e.preventDefault(); openProject(WORK.indexOf(w)); }}>
-              <span className="sg-shot"><img data-src={`/${w.img}-640.webp`} alt={w.name + ' website'} width="640" height="400" decoding="async" /></span>
+              <span className="sg-shot"><img data-src={`/images/work/${w.img}-640.webp`} alt={w.name + ' website'} width="640" height="400" decoding="async" /></span>
               <span className="sg-meta"><b>{w.name}</b><span>{city(w)}</span></span>
             </a>
           ))}

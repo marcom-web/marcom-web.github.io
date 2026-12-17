@@ -1,7 +1,9 @@
 // All site content lives here, so copy, prices and links can be edited in one place.
 
 export const SITE = {
-  url: 'https://marcom-web.github.io/',
+  // The site's public address (used for Google: canonical links, sitemap, social previews).
+  // Set VITE_SITE_URL in .env (e.g. https://web.marcomgrowth.com/) when it moves to its own domain.
+  url: (import.meta.env.VITE_SITE_URL || 'https://marcom-web.github.io/').replace(/\/?$/, '/'),
   phone: '+12818052090',
   phoneLabel: '+1 (281) 805 2090',
   whatsapp: '12148964237',

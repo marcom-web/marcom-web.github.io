@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 const dist = path.resolve('dist');
 const ssr = path.resolve('dist-ssr');
-const { render, head, PAGES } = await import(pathToFileURL(path.join(ssr, 'entry-server.js')).href);
+const { render, head, PAGES, SITE } = await import(pathToFileURL(path.join(ssr, 'entry-server.js')).href);
 
 let tpl = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 // inline the stylesheet Vite linked in <head>
@@ -30,9 +30,14 @@ for (const key of PAGES) {
     .replace('<!--app-html-->', render(key))
     .replace('<body data-trade="">', `<body data-trade="${key}">`);
   fs.writeFileSync(path.join(dist, key ? key + '.html' : 'index.html'), html);
-  urls.push('https://marcom-web.github.io/' + (key ? key + '.html' : ''));
+  urls.push(SITE.url + (key ? key + '.html' : ''));
 }
-urls.push('https://marcom-web.github.io/privacy.html');
+urls.push(SITE.url + 'privacy.html');
+// the static pages and robots.txt carry the address too
+for (const f of ['robots.txt', 'privacy.html', 'brief.html']) {
+  const p = path.join(dist, f);
+  if (fs.existsSync(p)) fs.writeFileSync(p, fs.readFileSync(p, 'utf8').split('https://marcom-web.github.io/').join(SITE.url));
+}
 fs.writeFileSync(path.join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.rmSync(ssr, { recursive: true, force: true });

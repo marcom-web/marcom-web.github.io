@@ -557,7 +557,7 @@ form .small{margin-top:14px;text-align:center}
    scroll turns it (--q) and it floats gently */
 .m3d{width:clamp(110px,11vw,160px);aspect-ratio:650/420;margin:0 0 32px 6px;perspective:700px;animation:bob 6s ease-in-out infinite}
 .m3d-obj{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(14deg) rotateY(calc(var(--q,0) * 55deg - 12deg))}
-.m3d i{position:absolute;inset:0;background:url(/mark.webp) center/contain no-repeat;transform:translateZ(calc((var(--z) - 9) * 1.7px));filter:brightness(calc(.32 + var(--z) * .045)) saturate(1.1)}
+.m3d i{position:absolute;inset:0;background:url(/images/mark.webp) center/contain no-repeat;transform:translateZ(calc((var(--z) - 9) * 1.7px));filter:brightness(calc(.32 + var(--z) * .045)) saturate(1.1)}
 .m3d i:last-child{filter:drop-shadow(0 0 18px rgba(255,73,59,.35))}
 @keyframes bob{50%{transform:translateY(-10px)}}
 
